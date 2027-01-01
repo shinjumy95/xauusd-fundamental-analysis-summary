@@ -9,6 +9,7 @@ An Excel playbook that turns the XAUUSD (gold) fundamentals from a forex fundame
 | `XAUUSD_Fundamental_to_Technical_Guide.xlsx` | The workbook. Yellow cells are inputs; green cells were filled by the updater. |
 | `update_xauusd_workbook.py` | Downloads data from FRED, Yahoo Finance and the CFTC and fills most input cells. Adds a **Data Log** sheet. |
 | `build_workbook.py` | Rebuilds the workbook from scratch with sample inputs. **Overwrites** the workbook in this folder. |
+| `horizon_guide.py` | Adds the **Horizon Guide** sheet (how long short-term and long-term mean, and each factor's window). `build_workbook.py` uses it; run it alone to add the sheet to an existing workbook. |
 | `export_dashboard_data.py` | Recalculates the workbook with LibreOffice and writes its results to `dashboard_data/` as JSON for the online dashboard. |
 | `build_public_page.py`, `public/` | Builds `public/index.html`, a page with the week's numbers built in, from `dashboard_data/` and `public/template.html`. |
 | `dashboard/index.html` | A copy of the online dashboard's page, kept for reference. The live page is stored with the dashboard itself. |
@@ -17,14 +18,15 @@ An Excel playbook that turns the XAUUSD (gold) fundamentals from a forex fundame
 
 1. **Summary**: 9 fundamental drivers of gold, with how to use each on the chart.
 2. **Short vs Long Term**: drivers split by how long their effect lasts.
-3. **Driver Matrix**: 18 scenarios giving the effect on the USD, the XAUUSD bias and the chart action.
-4. **Correlation Check**: USDX, AUD/USD, NZD/USD, USD/CHF, USD/CAD, EUR/USD, 10-year yield and EUR/JPY used to confirm a gold move.
-5. **News Playbook**: US releases, consensus compared with actual, and the expected gold reaction.
-6. **Bias Scorecard**: a weighted bias, with separate long-term and short-term scores.
-7. **Conflict Resolver**: settles clashing signals by rank and price, and gives an action and position size.
-8. **Trade Checklist**: yes/no checks before each trade.
+3. **Horizon Guide**: how long short-term and long-term mean, each factor's window, and which charts to read them on.
+4. **Driver Matrix**: 18 scenarios giving the effect on the USD, the XAUUSD bias and the chart action.
+5. **Correlation Check**: USDX, AUD/USD, NZD/USD, USD/CHF, USD/CAD, EUR/USD, 10-year yield and EUR/JPY used to confirm a gold move.
+6. **News Playbook**: US releases, consensus compared with actual, and the expected gold reaction.
+7. **Bias Scorecard**: a weighted bias, with separate long-term and short-term scores.
+8. **Conflict Resolver**: settles clashing signals by rank and price, and gives an action and position size.
+9. **Trade Checklist**: yes/no checks before each trade.
 
-Each sheet has Horizon and "How long the effect lasts" columns. Blue means short-term, orange long-term, and purple both.
+A **Horizon Guide** sheet defines the two horizons: short-term is minutes to a few days (each event scored only for a set number of days), long-term is weeks to months, sometimes years. It lists each short-term factor's score window and each long-term factor's look-back period, and which chart timeframes to read them on. Each sheet also has Horizon and "How long the effect lasts" columns. Blue means short-term, orange long-term, and purple both.
 
 ## Online dashboard
 

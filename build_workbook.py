@@ -709,6 +709,9 @@ for name, rr in [("Summary", 2), ("Driver Matrix", 2), ("Correlation Check", 2),
     sh = wb[name]
     sh.cell(row=3, column=1, value="Horizon colours: blue = Short-term (minutes–days), orange = Long-term (weeks–years), purple = Both (short spike that can change the long-term trend).").font = Font(italic=True, size=9, color="595959")
 
+from horizon_guide import add_horizon_guide  # noqa: E402
+add_horizon_guide(wb)
+
 for s in wb.worksheets:
     s.sheet_view.showGridLines = False
 wb.save(OUT)
