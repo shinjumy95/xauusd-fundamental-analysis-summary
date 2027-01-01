@@ -12,7 +12,7 @@ wb = Workbook()
 
 GOLD = "B8860B"
 HDR_FILL = PatternFill("solid", fgColor="F4C2D4")  # pastel pink header
-HDR_FONT = Font(bold=True, color="4A2332")
+HDR_FONT = Font(bold=True, color="FFFFFF")
 TITLE_FONT = Font(bold=True, size=14, color=GOLD)
 INPUT_FILL = PatternFill("solid", fgColor="FFF2CC")
 thin = Side(style="thin", color="EBB9CB")

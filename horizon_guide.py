@@ -17,7 +17,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 SHEET = "Horizon Guide"
 GOLD = "B8860B"
 HDR_FILL = PatternFill("solid", fgColor="F4C2D4")  # pastel pink header
-HDR_FONT = Font(bold=True, color="4A2332")
+HDR_FONT = Font(bold=True, color="FFFFFF")
 ST_FILL = PatternFill("solid", fgColor="DDEBF7")   # blue = short-term (same as the other sheets)
 LT_FILL = PatternFill("solid", fgColor="FCE4D6")   # orange = long-term
 BOTH_FILL = PatternFill("solid", fgColor="E4DFEC")  # purple = both
