@@ -1,0 +1,304 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .xb { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: grid; gap: var(--cds-gap-xl); }
+  .xb-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .xb-lede { font-size: var(--cds-font-size-heading); margin: var(--cds-gap-sm) 0 0; max-width: 60rem; line-height: 1.4; }
+  .xb-meta, .xb-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; }
+  .xb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--cds-gap-md); }
+  .xb-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .xb-card--wide { grid-column: 1 / -1; }
+  .xb-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); text-transform: uppercase; letter-spacing: .04em; }
+  .xb-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.15; display: block; min-height: 1.2em; overflow-wrap: anywhere; }
+  .xb-sub { font-size: var(--cds-font-size-body); margin: var(--cds-gap-xs) 0 0; color: var(--color-fg-muted); }
+  .xb-sub b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .xb-num { font-variant-numeric: tabular-nums; }
+  .xb-bull { color: var(--color-ok); }
+  .xb-bear { color: var(--color-bad); }
+  .xb-neutral { color: var(--color-fg); }
+  .xb-section h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+  .xb-section > p { margin: 0 0 var(--cds-gap-md); color: var(--color-fg-muted); font-size: var(--cds-font-size-body); }
+  .xb-chart { position: relative; min-height: 300px; }
+  .xb-chart svg { display: block; width: 100%; overflow: visible; }
+  .xb-chart .tick text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .xb-chart .domain { stroke: var(--cds-chart-axis); }
+  .xb-chart .tick line { stroke: var(--cds-chart-grid); }
+  .xb-endlabel { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .xb-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+  .xb-tip span { color: var(--cds-text-secondary); }
+  .xb-fail { color: var(--color-bad); font-size: var(--cds-font-size-body); padding: var(--cds-pad-md) 0; }
+  .xb-tablewrap { overflow-x: auto; }
+  .xb-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-body); }
+  .xb-table th { text-align: left; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .xb-table td { padding: var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .xb-table td.xb-why { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); min-width: 16rem; }
+  .xb-table td.xb-n, .xb-table th.xb-n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .xb-table td.xb-c { white-space: nowrap; }
+  .xb-foot { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .xb-foot summary { cursor: pointer; color: var(--color-fg); font-size: var(--cds-font-size-body); }
+  .xb-foot ul { margin: var(--cds-gap-sm) 0; padding-left: 1.2rem; }
+  @media print { .xb-card { break-inside: avoid; } }
+</style>
+
+<div class="xb">
+  <header id="overview">
+    <h1 class="xb-title">XAUUSD weekly bias</h1>
+    <p class="xb-lede" id="takeaway" data-read lang="en">This week the framework leans <b data-draw="lede-dir" data-source="summary" data-field="direction" data-row="0" class="dash-skeleton">—</b> on gold: <b data-draw="lede-action" data-source="summary" data-field="action" data-row="0" class="dash-skeleton">—</b>, at <b data-draw="lede-size" class="xb-num dash-skeleton" data-source="summary" data-field="size_pct" data-row="0">—</b> of normal position size.</p>
+    <p class="xb-meta">Market data to <span data-draw="data-date" data-source="summary" data-field="data_date" data-row="0">—</span> · workbook updated <span data-draw="updated" data-source="summary" data-field="updated" data-row="0">—</span> UTC · refreshed every Sunday</p>
+  </header>
+
+  <section class="xb-grid" id="cards" aria-label="This week's signals">
+    <div class="xb-card xb-card--wide" id="plan" data-embeddable>
+      <p class="xb-label">This week's plan</p>
+      <span class="xb-big dash-skeleton" data-draw="action" data-source="summary" data-field="action" data-row="0">—</span>
+      <p class="xb-sub">Position size <b class="xb-num dash-skeleton" data-draw="size" data-source="summary" data-field="size_pct" data-row="0">—</b> of normal · direction <b data-draw="direction" data-source="summary" data-field="direction" data-row="0">—</b></p>
+      <p class="xb-sub">COT check: <span data-draw="cot-check" data-source="summary" data-field="cot_check" data-row="0">—</span></p>
+    </div>
+
+    <div class="xb-card" id="long-term" data-embeddable>
+      <p class="xb-label">Long-term bias · weeks to months</p>
+      <span class="xb-big dash-skeleton" data-draw="lt-bias" data-source="summary" data-field="lt_bias" data-row="0">—</span>
+      <p class="xb-sub">Weighted score <b class="xb-num" data-draw="lt-score" data-source="summary" data-field="lt_score_pct" data-row="0">—</b> (±30% sets a direction)</p>
+      <p class="xb-sub"><span data-draw="lt-why" data-source="summary" data-field="lt_why" data-row="0">—</span></p>
+    </div>
+
+    <div class="xb-card" id="short-term" data-embeddable>
+      <p class="xb-label">Short-term bias · minutes to days</p>
+      <span class="xb-big dash-skeleton" data-draw="st-bias" data-source="summary" data-field="st_bias" data-row="0">—</span>
+      <p class="xb-sub">Decided by: <b data-draw="dominant" data-source="summary" data-field="dominant_event" data-row="0">—</b></p>
+      <p class="xb-sub">Lower-ranked events disagree: <span data-draw="st-clash" data-source="summary" data-field="st_clash" data-row="0">—</span></p>
+    </div>
+
+    <div class="xb-card" id="confirmation" data-embeddable>
+      <p class="xb-label">Intermarket confirmation</p>
+      <span class="xb-big dash-skeleton" data-draw="confirm" data-source="summary" data-field="confirm_label" data-row="0">—</span>
+      <p class="xb-sub">Net score <b class="xb-num" data-draw="confirm-score" data-source="summary" data-field="confirm_score" data-row="0">—</b> across 7 markets (+ supports gold up)</p>
+    </div>
+
+    <div class="xb-card" id="prices-now" data-embeddable>
+      <p class="xb-label">Gold and the dollar · last 5 trading days</p>
+      <p class="xb-sub">Gold <b class="xb-num dash-skeleton" data-draw="gold-last" data-source="summary" data-field="gold_last" data-row="0">—</b> · <span class="xb-num" data-draw="gold-chg" data-source="summary" data-field="gold_5d_pct" data-row="0">—</span></p>
+      <p class="xb-sub">Dollar index <b class="xb-num dash-skeleton" data-draw="dxy-last" data-source="summary" data-field="dxy_last" data-row="0">—</b> · <span class="xb-num" data-draw="dxy-chg" data-source="summary" data-field="dxy_5d_pct" data-row="0">—</span></p>
+    </div>
+  </section>
+
+  <section class="xb-section xb-card" id="price-chart" data-embeddable>
+    <h2>Gold tends to move against the dollar</h2>
+    <p>Weekly closes over two years, both rebased to 100 at the start, so their moves can be compared.</p>
+    <div class="xb-chart" data-draw="chart" data-source="prices" role="img" aria-label="Line chart of weekly gold and dollar index closes over two years, rebased to 100"></div>
+  </section>
+
+  <section class="xb-section" id="factors">
+    <h2>What drives the bias</h2>
+    <p>Each factor scores +1 (supports gold up), 0 or −1. Long-term factors set the direction; the highest-ranked short-term event sets the timing.</p>
+    <div class="xb-tablewrap">
+      <table class="xb-table" data-source="factors" data-row-key="factor">
+        <thead><tr><th data-field="factor">Factor</th><th data-field="term">Horizon</th><th class="xb-n" data-field="weight">Weight</th><th class="xb-n" data-field="score">Score</th><th data-field="lasts">Effect lasts</th><th data-field="basis">Why</th></tr></thead>
+        <tbody data-draw="factors"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="xb-section" id="correlations">
+    <h2>Intermarket check</h2>
+    <p>Each market's daily trend against its 50-day average, and what that implies for gold.</p>
+    <div class="xb-tablewrap">
+      <table class="xb-table" data-source="correlations" data-row-key="market">
+        <thead><tr><th data-field="market">Market</th><th data-field="relationship">Relationship to gold</th><th data-field="trend">Trend</th><th data-field="implied">Implies for gold</th><th data-field="basis">Why</th></tr></thead>
+        <tbody data-draw="correlations"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="xb-section" id="releases">
+    <h2>US releases</h2>
+    <p>Forecasts come from Forex Factory for this week only; actuals from FRED once each release is out. A surprise against the forecast moves gold.</p>
+    <div class="xb-tablewrap">
+      <table class="xb-table" data-source="releases" data-row-key="release">
+        <thead><tr><th data-field="release">Release</th><th data-field="release_time">This week</th><th class="xb-n" data-field="consensus">Forecast</th><th class="xb-n" data-field="actual">Latest actual</th><th data-field="covers">Actual covers</th><th data-field="gold_bias">Gold reaction</th></tr></thead>
+        <tbody data-draw="releases"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="xb-foot" id="notes">
+    <summary>How this works, and what is still manual</summary>
+    <ul>
+      <li>Every Sunday a scheduled task downloads market and economic data (FRED, Yahoo Finance, CFTC, Forex Factory), updates the Excel workbook in GitHub, and refreshes this page.</li>
+      <li>Still entered by hand in the workbook: Fed speech tone, geopolitics, capital flows (US Treasury TIC data) and the Trade Checklist. Until you enter them they count as neutral.</li>
+      <li>Position size is a share of your normal size: 100% when long-term and short-term agree, less when they clash, 0% when there is no edge.</li>
+      <li>The ranking, weights and thresholds are a study framework, not rules from the source course, and not financial advice.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+  window.xb = {
+    row(id) { const d = dash.data(id); return d.status === 'ok' && d.data.length ? d.data[0] : null; },
+    settle(el, id) { const s = dash.data(id).status; if (s !== 'loading') el.classList.remove('dash-skeleton'); return s; },
+    tone(word) { return /bull/i.test(word || '') ? 'xb-bull' : /bear/i.test(word || '') ? 'xb-bear' : 'xb-neutral'; },
+    toneClass(el, word) { el.classList.remove('xb-bull', 'xb-bear', 'xb-neutral'); el.classList.add(xb.tone(word)); },
+    signed(v, dp = 0, unit = '') {
+      if (v === null || v === undefined || v === '' || isNaN(+v)) return '—';
+      const n = +v; const s = n > 0 ? '+' : n < 0 ? '−' : '';
+      return s + Math.abs(n).toFixed(dp) + unit;
+    },
+    num(v, dp) { return v === null || v === undefined || v === '' || isNaN(+v) ? '—' : (+v).toLocaleString('en-US', {minimumFractionDigits: dp, maximumFractionDigits: dp}); },
+    fail(el, what) { const p = document.createElement('p'); p.className = 'xb-fail'; p.textContent = `Couldn't load ${what}.`; el.replaceChildren(p); }
+  };
+
+  // Single values from the summary row
+  const fields = [
+    ['lede-dir', 'direction', (v) => (v || '').toLowerCase(), true],
+    ['lede-action', 'action', (v) => v, false],
+    ['lede-size', 'size_pct', (v) => xb.num(v, 0) + '%', false],
+    ['data-date', 'data_date', (v) => v ? d3.utcFormat('%-d %b %Y')(new Date(v + 'T00:00:00Z')) : '—', false],
+    ['updated', 'updated', (v) => v || '—', false],
+    ['action', 'action', (v) => v, true],
+    ['size', 'size_pct', (v) => xb.num(v, 0) + '%', false],
+    ['direction', 'direction', (v) => v, true],
+    ['cot-check', 'cot_check', (v) => v, false],
+    ['lt-bias', 'lt_bias', (v) => v, true],
+    ['lt-score', 'lt_score_pct', (v) => xb.signed(v, 0, '%'), false],
+    ['lt-why', 'lt_why', (v) => v, false],
+    ['st-bias', 'st_bias', (v) => v, true],
+    ['dominant', 'dominant_event', (v) => v, false],
+    ['st-clash', 'st_clash', (v) => v, false],
+    ['confirm', 'confirm_label', (v) => v, true],
+    ['confirm-score', 'confirm_score', (v) => xb.signed(v, 0), false],
+    ['gold-last', 'gold_last', (v) => '$' + xb.num(v, 1), false],
+    ['gold-chg', 'gold_5d_pct', (v) => xb.signed(v, 1, '%'), false],
+    ['dxy-last', 'dxy_last', (v) => xb.num(v, 2), false],
+    ['dxy-chg', 'dxy_5d_pct', (v) => xb.signed(v, 1, '%'), false],
+  ];
+  for (const [name, field, fmt, toned] of fields) {
+    dash.draw(name, (el) => {
+      const status = xb.settle(el, 'summary');
+      const r = xb.row('summary');
+      if (!r) { el.textContent = status === 'error' ? 'not loaded' : '—'; return; }
+      const v = r[field];
+      el.textContent = v === null || v === undefined || v === '' ? '—' : fmt(v);
+      if (toned) xb.toneClass(el, r.direction && name === 'action' ? r.direction : v);
+    });
+  }
+
+  // Table helper: fills a tbody with one row per data row
+  function fillTable(name, id, what, cells) {
+    dash.draw(name, (tbody) => {
+      const d = dash.data(id);
+      if (d.status === 'error') {
+        const tr = document.createElement('tr'); const td = document.createElement('td');
+        td.colSpan = cells.length; td.className = 'xb-fail'; td.textContent = `Couldn't load ${what}.`;
+        tr.append(td); tbody.replaceChildren(tr); return;
+      }
+      if (d.status !== 'ok') { tbody.replaceChildren(); return; }
+      tbody.replaceChildren(...d.data.map((r) => {
+        const tr = document.createElement('tr');
+        for (const [text, cls, tone] of cells) {
+          const td = document.createElement('td');
+          if (cls) td.className = cls;
+          td.textContent = text(r);
+          if (tone) xb.toneClass(td, tone(r));
+          tr.append(td);
+        }
+        return tr;
+      }));
+    });
+  }
+  const scoreWord = (s) => (+s > 0 ? 'Bullish' : +s < 0 ? 'Bearish' : 'Neutral');
+
+  fillTable('factors', 'factors', 'the factors', [
+    [(r) => r.factor],
+    [(r) => r.term, 'xb-c'],
+    [(r) => xb.num(r.weight, r.weight % 1 ? 1 : 0), 'xb-n'],
+    [(r) => xb.signed(r.score, 0) + ' ' + scoreWord(r.score).toLowerCase(), 'xb-n', (r) => scoreWord(r.score)],
+    [(r) => r.lasts || '—', 'xb-c'],
+    [(r) => r.basis || '—', 'xb-why'],
+  ]);
+
+  fillTable('correlations', 'correlations', 'the intermarket check', [
+    [(r) => r.market],
+    [(r) => r.relationship],
+    [(r) => r.trend || '—', 'xb-c'],
+    [(r) => r.implied || '—', 'xb-c', (r) => r.implied],
+    [(r) => r.basis || '—', 'xb-why'],
+  ]);
+
+  const fmtRelease = (v) => {
+    if (!v) return 'Not this week';
+    const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2}) ET$/.exec(v);
+    return m ? d3.utcFormat('%a %-d %b')(new Date(`${m[1]}-${m[2]}-${m[3]}T00:00:00Z`)) + ', ' + m[4] + ' ET' : v;
+  };
+  const plain = (v) => (v === null || v === undefined || v === '' ? '—' : String(+v === +v ? +v : v));
+  fillTable('releases', 'releases', 'the releases', [
+    [(r) => r.release],
+    [(r) => fmtRelease(r.release_time), 'xb-c'],
+    [(r) => plain(r.consensus), 'xb-n'],
+    [(r) => plain(r.actual), 'xb-n'],
+    [(r) => r.covers || '—', 'xb-c'],
+    [(r) => r.gold_bias || (r.consensus === null || r.consensus === undefined ? 'No forecast yet' : '—'), 'xb-c', (r) => r.gold_bias],
+  ]);
+
+  // Chart: gold and dollar index, rebased to 100
+  dash.draw('chart', (el) => {
+    const d = dash.data('prices');
+    if (d.status === 'error') { xb.fail(el, 'the price history'); return; }
+    if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
+    const rows = d.data.map((r) => ({date: new Date(r.week + 'T00:00:00Z'), gold: +r.gold, dxy: +r.dxy}))
+      .filter((r) => r.gold > 0 && r.dxy > 0);
+    const g0 = rows[0].gold, u0 = rows[0].dxy;
+    const series = [
+      {key: 'gold', name: 'Gold', color: dash.colors[0], val: (r) => (r.gold / g0) * 100, raw: (r) => '$' + xb.num(r.gold, 1)},
+      {key: 'dxy', name: 'Dollar index', color: dash.colors[1], val: (r) => (r.dxy / u0) * 100, raw: (r) => xb.num(r.dxy, 2)},
+    ];
+    el.replaceChildren();
+    const W = Math.max(280, el.clientWidth), H = 300;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Gold and dollar index, weekly, rebased to 100');
+    // measure end labels for the right margin
+    const probe = svg.append('text').attr('class', 'xb-endlabel').text('Dollar index 000');
+    const labelW = probe.node().getComputedTextLength() || 110; probe.remove();
+    const m = {top: 12, right: labelW + 16, bottom: 26, left: 36};
+    const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.date)).range([m.left, W - m.right]);
+    const all = rows.flatMap((r) => series.map((s) => s.val(r)));
+    const y = d3.scaleLinear().domain(d3.extent([...all, 100])).nice().range([H - m.bottom, m.top]);
+    svg.append('g').attr('transform', `translate(0,${H - m.bottom})`)
+      .call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.left - m.right) / 90))).tickFormat(d3.utcFormat('%b %y')).tickSizeOuter(0));
+    svg.append('g').attr('transform', `translate(${m.left},0)`)
+      .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.left - m.right)))
+      .call((g) => g.select('.domain').remove());
+    svg.append('line').attr('x1', m.left).attr('x2', W - m.right).attr('y1', y(100)).attr('y2', y(100))
+      .style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3');
+    for (const s of series) {
+      svg.append('path').datum(rows).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', 2)
+        .attr('d', d3.line().x((r) => x(r.date)).y((r) => y(s.val(r))));
+      const last = rows[rows.length - 1];
+      svg.append('circle').attr('cx', x(last.date)).attr('cy', y(s.val(last))).attr('r', 3.5).style('fill', s.color);
+      s.label = svg.append('text').attr('class', 'xb-endlabel').attr('x', x(last.date) + 8).attr('y', y(s.val(last))).attr('dy', '0.35em')
+        .text(`${s.name} ${Math.round(s.val(last))}`);
+    }
+    // keep the two end labels apart
+    const [a, b] = series.map((s) => s.label);
+    const ya = +a.attr('y'), yb = +b.attr('y');
+    if (Math.abs(ya - yb) < 14) { const mid = (ya + yb) / 2; const up = ya <= yb ? a : b, dn = ya <= yb ? b : a; up.attr('y', mid - 7); dn.attr('y', mid + 7); }
+
+    // tooltip
+    const tip = document.createElement('div'); tip.className = 'xb-tip'; tip.hidden = true; el.append(tip);
+    const rule = svg.append('line').attr('y1', m.top).attr('y2', H - m.bottom).style('stroke', 'var(--cds-chart-reference)').style('opacity', 0);
+    const dots = series.map((s) => svg.append('circle').attr('r', 4).style('fill', s.color).style('opacity', 0));
+    const bis = d3.bisector((r) => r.date).center;
+    svg.append('rect').attr('x', m.left).attr('y', m.top).attr('width', W - m.left - m.right).attr('height', H - m.top - m.bottom)
+      .attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev); const r = rows[bis(rows, x.invert(px))]; const cx = x(r.date);
+        rule.attr('x1', cx).attr('x2', cx).style('opacity', 1);
+        series.forEach((s, i) => dots[i].attr('cx', cx).attr('cy', y(s.val(r))).style('opacity', 1));
+        const lines = [['Week of ' + d3.utcFormat('%-d %b %Y')(r.date), '']].concat(series.map((s) => [s.name + ': ', s.raw(r)]));
+        tip.replaceChildren(...lines.map(([k, v], i) => { const div = document.createElement('div'); if (i === 0) { div.textContent = k; } else { const sp = document.createElement('span'); sp.textContent = k; div.append(sp, v); } return div; }));
+        tip.hidden = false;
+        const tw = tip.offsetWidth; const left = cx + 12 + tw > W ? cx - 12 - tw : cx + 12;
+        tip.style.left = left + 'px'; tip.style.top = m.top + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; rule.style('opacity', 0); dots.forEach((c) => c.style('opacity', 0)); });
+  });
+</script>

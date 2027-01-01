@@ -9,6 +9,8 @@ An Excel playbook that turns the XAUUSD (gold) fundamentals from a forex fundame
 | `XAUUSD_Fundamental_to_Technical_Guide.xlsx` | The workbook. Yellow cells are inputs; green cells were filled by the updater. |
 | `update_xauusd_workbook.py` | Downloads data from FRED, Yahoo Finance and the CFTC and fills most input cells. Adds a **Data Log** sheet. |
 | `build_workbook.py` | Rebuilds the workbook from scratch with sample inputs. **Overwrites** the workbook in this folder. |
+| `export_dashboard_data.py` | Recalculates the workbook with LibreOffice and writes its results to `dashboard_data/` as JSON for the online dashboard. |
+| `dashboard/index.html` | A copy of the online dashboard's page, kept for reference. The live page is stored with the dashboard itself. |
 
 ## Workbook sheets
 
@@ -22,6 +24,13 @@ An Excel playbook that turns the XAUUSD (gold) fundamentals from a forex fundame
 8. **Trade Checklist**: yes/no checks before each trade.
 
 Each sheet has Horizon and "How long the effect lasts" columns. Blue means short-term, orange long-term, and purple both.
+
+## Online dashboard
+
+A private dashboard shows the week's plan, the long-term and short-term bias, the intermarket check, the factor scores, the US releases and a two-year chart of gold against the dollar:
+https://claude.ai/artifact/M8YFf1e5u7QbcsmZWftzCp
+
+It is private to its owner until shared. A scheduled task updates the workbook every Sunday at 19:47 UTC, runs `export_dashboard_data.py`, uploads the results to the dashboard and pushes the workbook here.
 
 ## Updating with live data
 
