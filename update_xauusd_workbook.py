@@ -652,7 +652,7 @@ def expected_period_ok(obs: pd.Timestamp, release: dt.datetime, rule: str) -> bo
 def _header(ws, ref, text, width):
     c = ws[ref]
     c.value = text
-    c.fill, c.font = PatternFill("solid", fgColor="3A3A3A"), Font(bold=True, color="FFFFFF")
+    c.fill, c.font = PatternFill("solid", fgColor="F4C2D4"), Font(bold=True, color="4A2332")
     c.alignment = Alignment(wrap_text=True)
     ws.column_dimensions[ref[0]].width = width
 
@@ -864,7 +864,7 @@ def write_log(wb, w):
     hdr = ["Sheet", "Cell", "Item", "Previous value", "New value", "Basis", "Source"]
     for c, h in enumerate(hdr, 1):
         cell = ws.cell(row=4, column=c, value=h)
-        cell.fill, cell.font = PatternFill("solid", fgColor="3A3A3A"), Font(bold=True, color="FFFFFF")
+        cell.fill, cell.font = PatternFill("solid", fgColor="F4C2D4"), Font(bold=True, color="4A2332")
     for i, row in enumerate(w.log, 5):
         for c, v in enumerate(row, 1):
             ws.cell(row=i, column=c, value=v).alignment = Alignment(wrap_text=True, vertical="top")

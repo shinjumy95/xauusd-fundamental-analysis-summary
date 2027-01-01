@@ -11,16 +11,16 @@ OUT = str(Path(__file__).resolve().parent / "XAUUSD_Fundamental_to_Technical_Gui
 wb = Workbook()
 
 GOLD = "B8860B"
-HDR_FILL = PatternFill("solid", fgColor="3A3A3A")
-HDR_FONT = Font(bold=True, color="FFFFFF")
+HDR_FILL = PatternFill("solid", fgColor="F4C2D4")  # pastel pink header
+HDR_FONT = Font(bold=True, color="4A2332")
 TITLE_FONT = Font(bold=True, size=14, color=GOLD)
 INPUT_FILL = PatternFill("solid", fgColor="FFF2CC")
-thin = Side(style="thin", color="BFBFBF")
+thin = Side(style="thin", color="EBB9CB")
 BORDER = Border(left=thin, right=thin, top=thin, bottom=thin)
 WRAP = Alignment(wrap_text=True, vertical="top")
 BULL = PatternFill("solid", fgColor="C6EFCE")
 BEAR = PatternFill("solid", fgColor="FFC7CE")
-NEUT = PatternFill("solid", fgColor="EDEDED")
+NEUT = PatternFill("solid", fgColor="FCE8EF")
 
 
 def table(ws, start_row, headers, rows, widths):

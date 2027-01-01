@@ -16,12 +16,12 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
 SHEET = "Horizon Guide"
 GOLD = "B8860B"
-HDR_FILL = PatternFill("solid", fgColor="3A3A3A")
-HDR_FONT = Font(bold=True, color="FFFFFF")
+HDR_FILL = PatternFill("solid", fgColor="F4C2D4")  # pastel pink header
+HDR_FONT = Font(bold=True, color="4A2332")
 ST_FILL = PatternFill("solid", fgColor="DDEBF7")   # blue = short-term (same as the other sheets)
 LT_FILL = PatternFill("solid", fgColor="FCE4D6")   # orange = long-term
 BOTH_FILL = PatternFill("solid", fgColor="E4DFEC")  # purple = both
-_thin = Side(style="thin", color="BFBFBF")
+_thin = Side(style="thin", color="EBB9CB")
 BORDER = Border(left=_thin, right=_thin, top=_thin, bottom=_thin)
 WRAP = Alignment(wrap_text=True, vertical="top")
 
