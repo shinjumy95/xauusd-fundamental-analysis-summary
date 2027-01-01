@@ -65,10 +65,10 @@
    "term": "Long-term",
    "rank": 7,
    "weight": 0.5,
-   "score": 0,
+   "score": -1,
    "lasts": "Months–years",
-   "basis": "entered by hand",
-   "source": "manual"
+   "basis": "Foreign net purchases of US Treasuries: 3-mo avg +45.2bn vs 12-mo avg +32.4bn (to Oct 2026): strong inflows, above the 12-month average",
+   "source": "FRED FORTREASNET69995 (US Treasury TIC)"
   },
   {
    "factor": "US trade balance",
@@ -127,8 +127,8 @@
    "weight": 1,
    "score": 0,
    "lasts": "Hours–1 day (reset next day)",
-   "basis": "from News Playbook consensus vs actual (0 = none entered / in line)",
-   "source": "News Playbook"
+   "basis": "No Fed Board speeches in the last 7 days",
+   "source": "Federal Reserve speeches feed"
   },
   {
    "factor": "Geopolitical shock",
@@ -137,8 +137,8 @@
    "weight": 1,
    "score": 0,
    "lasts": "Hours–days; longer if it escalates",
-   "basis": "entered by hand",
-   "source": "manual"
+   "basis": "GPR 7-day avg -21% vs 1-year avg (to 2026-12-28): no shock",
+   "source": "Caldara-Iacoviello GPR index"
   },
   {
    "factor": "Daily risk sentiment",

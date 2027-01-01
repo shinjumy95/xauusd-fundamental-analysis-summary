@@ -5,14 +5,14 @@ Auto-fill XAUUSD_Fundamental_to_Technical_Guide.xlsx with live market & economic
 What it fills (yellow input cells):
   * Correlation Check  - Up / Down / Flat for USDX, AUD/USD, NZD/USD, USD/CHF, USD/CAD,
                          EUR/USD, US 10Y yield, EUR/JPY
-  * Bias Scorecard     - every score except Geopolitical risk (manual) and Correlated pairs (formula)
+  * Bias Scorecard     - every score except Correlated pairs (a formula)
   * News Playbook      - CONSENSUS forecasts and release times for this week's US releases (Forex Factory),
                          and ACTUAL figures (FRED) once each release is out and FRED has the new figure
   * Conflict Resolver  - long-term factor scores, price tie-breaker, COT label, and the
                          short-term event scores (from the News Playbook surprises)
   * Data Log           - new sheet listing every value written, the numbers behind it and the source
 
-Left for you: Fed-speech tone, geopolitics, capital flows (TIC), trade checklist.
+Left for you: the trade checklist.
 
 Data sources (free, no API key):
   * FRED (St. Louis Fed)  - yields, real yields, Fed funds, CPI, PCE, jobs, GDP, retail sales, UMich, trade
@@ -20,9 +20,12 @@ Data sources (free, no API key):
                             If Yahoo is blocked: FRED for FX, dollar index and VIX; Stooq for gold
   * CFTC                  - Commitments of Traders, gold managed-money positions
   * Forex Factory         - this week's calendar feed (consensus forecasts, release times)
+  * Federal Reserve       - speeches feed (Fed speech tone, hawkish vs dovish phrases)
+  * Caldara-Iacoviello    - daily Geopolitical Risk (GPR) index, matteoiacoviello.com
+  * FRED / US Treasury    - TIC foreign net purchases of US Treasuries (capital flows)
 
 Install once:
-    pip install pandas requests yfinance openpyxl
+    pip install pandas requests yfinance openpyxl xlrd
 
 Run (workbook in the same folder):
     python update_xauusd_workbook.py
@@ -358,6 +361,129 @@ def trade_balance():
     return score, f"Trade balance 3-mo avg {now/1000:,.1f}bn vs prior {prev/1000:,.1f}bn ({rel:+.0%}); more negative = wider deficit", "FRED BOPGSTB"
 
 
+def capital_flows():
+    """Foreign net purchases of US Treasuries (TIC, via FRED), millions USD per month."""
+    tic = fred("FORTREASNET69995")
+    now, year = tic.iloc[-3:].mean(), tic.iloc[-12:].mean()
+    if now < 0:
+        score, why = 1, "foreigners net sellers (outflow)"
+    elif now > year and now > 0:
+        score, why = -1, "strong inflows, above the 12-month average"
+    else:
+        score, why = 0, "inflows near normal"
+    basis = (f"Foreign net purchases of US Treasuries: 3-mo avg {now/1000:+,.1f}bn vs 12-mo avg {year/1000:+,.1f}bn "
+             f"(to {period_label(tic.index[-1], 'M')}): {why}")
+    return score, basis, "FRED FORTREASNET69995 (US Treasury TIC)"
+
+
+GPR_URL = "https://www.matteoiacoviello.com/gpr_files/data_gpr_daily_recent.xls"
+
+
+def gpr_daily() -> pd.Series:
+    """Caldara-Iacoviello daily Geopolitical Risk index (updated Mondays)."""
+    key = "GPR"
+    if key not in _cache:
+        r = requests.get(GPR_URL, headers=HTTP_HEADERS, timeout=60)
+        r.raise_for_status()
+        df = pd.read_excel(io.BytesIO(r.content))  # .xls needs the xlrd package
+        s = pd.Series(pd.to_numeric(df["GPRD"], errors="coerce").values, index=pd.to_datetime(df["date"]))
+        _cache[key] = s.dropna().sort_index()
+    return _cache[key]
+
+
+def _gpr_levels():
+    g = gpr_daily()
+    ma7 = g.rolling(7).mean()
+    base = g.iloc[-365:].mean()
+    return g, ma7.iloc[-1], ma7.iloc[-8], base
+
+
+def geopolitics_trend():
+    g, ma7, ma7_prev, base = _gpr_levels()
+    ratio = ma7 / base
+    if ratio >= 1.25 and ma7 > ma7_prev:
+        score, why = 1, "escalating"
+    elif ratio <= 0.90 and ma7 < ma7_prev:
+        score, why = -1, "calming"
+    else:
+        score, why = 0, "near normal"
+    basis = (f"Geopolitical Risk index 7-day avg {ma7:.0f} vs 1-year avg {base:.0f} ({ratio - 1:+.0%}), "
+             f"a week earlier {ma7_prev:.0f} (to {g.index[-1].date()}): {why}")
+    return score, basis, "Caldara-Iacoviello GPR index"
+
+
+def geopolitical_shock():
+    g, ma7, _, base = _gpr_levels()
+    ratio = ma7 / base
+    head = f"GPR 7-day avg {ratio - 1:+.0%} vs 1-year avg (to {g.index[-1].date()})"
+    if ratio < 1.5:
+        return 0, head + ": no shock", "Caldara-Iacoviello GPR index"
+    gold, dxy = price("GOLD"), price("DXY")
+    gc, dc = gold.iloc[-1] / gold.iloc[-6] - 1, dxy.iloc[-1] / dxy.iloc[-6] - 1
+    if gc > 0:
+        score, why = 1, "shock, money flowing to gold"
+    elif dc > 0:
+        score, why = -1, "shock, money flowing to the USD"
+    else:
+        score, why = 0, "shock, no clear flow"
+    return score, f"{head}; 5-day gold {gc:+.1%}, DXY {dc:+.1%}: {why}", "GPR index, " + src("GOLD", "DXY")
+
+
+FED_FEED = "https://www.federalreserve.gov/feeds/speeches.xml"
+HAWKISH = ["inflation remains elevated", "inflation is too high", "upside risks to inflation", "upside risk to inflation",
+           "further tightening", "additional tightening", "additional policy firming", "raise rates", "raise the policy rate",
+           "rate increase", "rate hike", "higher for longer", "restrictive for longer", "remain restrictive",
+           "not yet confident", "premature to cut", "too early to cut", "hold rates", "hold the policy rate",
+           "inflation pressures", "persistent inflation", "policy tightening", "tighter policy"]
+DOVISH = ["rate cut", "cut rates", "cutting rates", "lower rates", "lower the policy rate", "reduce the policy rate",
+          "reducing the policy rate", "policy easing", "further easing", "less restrictive", "downside risks to employment",
+          "labor market has weakened", "softening labor market", "labor market is cooling", "inflation has come down",
+          "disinflation", "appropriate to reduce", "accommodative", "weaker growth"]
+SPEECH_DAYS = 7
+
+
+def _speech_text(url: str) -> str:
+    import html as _html
+    import re
+    r = requests.get(url, headers=HTTP_HEADERS, timeout=30)
+    r.raise_for_status()
+    body = r.text
+    start = body.find('id="article"')
+    body = body[start:] if start >= 0 else body
+    body = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", body)
+    text = _html.unescape(re.sub(r"<[^>]+>", " ", body))
+    text = text.split("Return to text")[0]  # drop footnotes
+    return re.sub(r"\s+", " ", text).lower()
+
+
+def fed_speech_tone(now: dt.datetime):
+    """Net hawkish-minus-dovish phrase count across Fed Board speeches in the last 7 days.
+    Returns (tone, latest speech time, basis); tone +1 hawkish (USD-positive), -1 dovish, 0 neutral/none."""
+    import xml.etree.ElementTree as ElementTree
+    from email.utils import parsedate_to_datetime
+    r = requests.get(FED_FEED, headers=HTTP_HEADERS, timeout=30)
+    r.raise_for_status()
+    root = ElementTree.fromstring(r.content)
+    cutoff = now - dt.timedelta(days=SPEECH_DAYS)
+    parts, hawk, dove, latest = [], 0, 0, None
+    for item in root.iter("item"):
+        when = parsedate_to_datetime(item.findtext("pubDate")).astimezone(ET)
+        if when < cutoff or when > now:
+            continue
+        title, link = item.findtext("title") or "", item.findtext("link") or ""
+        text = _speech_text(link)
+        h = sum(text.count(p) for p in HAWKISH)
+        d = sum(text.count(p) for p in DOVISH)
+        hawk, dove, latest = hawk + h, dove + d, max(latest or when, when)
+        parts.append(f"{title.split(',')[0]} {when:%d %b} (hawkish {h}, dovish {d})")
+    net = hawk - dove
+    tone = 1 if net >= 3 else -1 if net <= -3 else 0
+    label = {1: "hawkish", -1: "dovish", 0: "neutral"}[tone]
+    if not parts:
+        return 0, None, f"No Fed Board speeches in the last {SPEECH_DAYS} days"
+    return tone, latest, (f"{len(parts)} speeches in {SPEECH_DAYS} days, net {net:+d} -> {label}: " + "; ".join(parts))
+
+
 def price_tiebreaker():
     w = price("GOLD").resample("W-FRI").last().dropna()
     n = CFG["breakout_weeks"]
@@ -579,6 +705,27 @@ def update_actuals(wb, w, ff_events, now):
             w.put(sh, f"L{row}", per, f"{label} period", "period the actual refers to", f"FRED {sid}")
 
 
+SPEECH_BASIS = ""
+
+
+def update_fed_speeches(wb, w, now):
+    """Fed speech tone into the News Playbook's speeches row: consensus 0, actual +1 hawkish / -1 dovish."""
+    global SPEECH_BASIS
+    sh = "News Playbook"
+    ws = wb[sh]
+    row = find_row(ws, "A", "Fed Chair")
+    res = safe(w, sh, "Fed speech tone", lambda: fed_speech_tone(now))
+    if not res:
+        return
+    tone, latest, basis = res
+    SPEECH_BASIS = basis
+    src_name = "Federal Reserve speeches feed"
+    w.put(sh, f"E{row}", 0 if latest else None, "Fed speeches consensus", "neutral tone as the baseline", src_name)
+    w.put(sh, f"F{row}", tone if latest else None, "Fed speech tone", basis, src_name)
+    w.put(sh, f"L{row}", f"speeches in the last {SPEECH_DAYS} days", "Fed speeches period", "", src_name)
+    w.put(sh, f"M{row}", latest.strftime(DATE_FMT) if latest else None, "Fed speeches latest", "", src_name)
+
+
 def playbook_surprises(wb, now) -> dict[str, int | None]:
     """Gold score per release from consensus (E) vs actual (F): +1 gold-bullish, -1 bearish.
     None if there is no consensus/actual, or the release is older than its reset window (column M)."""
@@ -589,7 +736,7 @@ def playbook_surprises(wb, now) -> dict[str, int | None]:
         r = find_row(ws, "A", label)
         cons, act, usd_pos = ws[f"E{r}"].value, ws[f"F{r}"].value, ws[f"C{r}"].value
         release = parse_release(ws[f"M{r}"].value)
-        window = FF_MAP[label][2] if label in FF_MAP else None
+        window = FF_MAP[label][2] if label in FF_MAP else (SPEECH_DAYS if label == "Fed Chair" else None)
         if release is not None and window is not None and now - release > dt.timedelta(days=window):
             out[label] = None  # event has expired
             continue
@@ -634,6 +781,11 @@ def update_scorecard(wb, w, surprises):
     res = safe(w, sh, "COT positioning", cot_signal)
     if res:
         w.put(sh, f"D{row}", res[0], "COT positioning", res[2], res[3])
+    # geopolitics
+    row = find_row(ws, "A", "Geopolitical risk")
+    res = safe(w, sh, "Geopolitical risk", geopolitics_trend)
+    if res:
+        w.put(sh, f"D{row}", res[0], "Geopolitical risk", res[1], res[2])
 
 
 def update_resolver(wb, w, surprises):
@@ -653,7 +805,10 @@ def update_resolver(wb, w, surprises):
         res = safe(w, sh, label, fn)
         if res:
             w.put(sh, f"E{row}", res[0], label, res[1], res[2])
-    w.skip(sh, "Capital flows", "manual: check the monthly US Treasury TIC release")
+    row = find_row(ws, "B", "Capital flows")
+    res = safe(w, sh, "Capital flows", capital_flows)
+    if res:
+        w.put(sh, f"E{row}", res[0], "Capital flows", res[1], res[2])
 
     row = find_row(ws, "B", "Price tie-breaker")
     res = safe(w, sh, "Price tie-breaker", price_tiebreaker)
@@ -682,13 +837,19 @@ def update_resolver(wb, w, surprises):
     }
     for label, score in events.items():
         row = find_row(ws, "B", label)
+        if label.startswith("Fed officials") and SPEECH_BASIS:
+            w.put(sh, f"E{row}", score, label, SPEECH_BASIS, "Federal Reserve speeches feed")
+            continue
         w.put(sh, f"E{row}", score, label, "from News Playbook consensus vs actual (0 = none entered / in line)",
               "News Playbook")
     row = find_row(ws, "B", "Daily risk sentiment")
     res = safe(w, sh, "Daily risk sentiment", risk_sentiment)
     if res:
         w.put(sh, f"E{row}", res[0], "Daily risk sentiment", res[1], res[2])
-    w.skip(sh, "Geopolitical shock", "manual")
+    row = find_row(ws, "B", "Geopolitical shock")
+    res = safe(w, sh, "Geopolitical shock", geopolitical_shock)
+    if res:
+        w.put(sh, f"E{row}", res[0], "Geopolitical shock", res[1], res[2])
 
 
 def write_log(wb, w):
@@ -735,6 +896,7 @@ def main(argv=None):
         if not a.no_actuals:
             ff_events = None if a.no_calendar else safe(w, "News Playbook", "Forex Factory calendar", ff_calendar)
             update_actuals(wb, w, ff_events, now)
+            update_fed_speeches(wb, w, now)
         surprises = playbook_surprises(wb, now)  # uses values just written (or existing ones)
         update_scorecard(wb, w, surprises)
         update_resolver(wb, w, surprises)

@@ -43,7 +43,7 @@ The Sunday task rebuilds it with `build_public_page.py` and republishes it. Anyo
 ## Updating with live data
 
 ```bash
-pip install pandas requests yfinance openpyxl
+pip install pandas requests yfinance openpyxl xlrd
 ```
 
 ```bash
@@ -60,12 +60,15 @@ python update_xauusd_workbook.py
   - **Yahoo Finance** (via `yfinance`): DXY, gold, FX pairs, VIX. If Yahoo is blocked or rate-limited, FX, the dollar index and VIX come from FRED instead, and gold from Stooq.
   - **CFTC**: the gold Commitments of Traders report.
   - **Forex Factory** weekly calendar feed: consensus forecasts and release times for this week's US releases.
+  - **Federal Reserve** speeches feed: Fed speech tone, scored as hawkish minus dovish phrases across the past 7 days of Board speeches (+3 or more is hawkish, −3 or less dovish). The counts for each speech are in the Data Log.
+  - **Geopolitical Risk index** (Caldara and Iacoviello, matteoiacoviello.com): geopolitics. The 7-day average against its 1-year average: 25% or more above and rising is escalating; 10% or more below and falling is calming. A shock (50% or more above) is scored by where the money went that week.
+  - **US Treasury TIC data** via FRED (`FORTREASNET69995`): capital flows. Foreign net selling of US Treasuries supports gold; strong buying supports the dollar.
 - How consensus and actuals are handled:
   - Consensus (column E) and release time (column M) come from Forex Factory. The feed covers the current week only, so run the script at the start of each week and again after each release.
   - The Actual (column F) is filled only after the release time has passed and FRED has published the new period. Column L shows the period, or why it is still waiting.
   - Each short-term score expires after its reset window: FOMC and CPI/PCE 3 days, NFP 2 days, others 1 day.
   - Forex Factory limits how often its feed can be read. If the script reports that, wait about 5 minutes and run it again.
-- You still enter these by hand: the tone of Fed speeches, geopolitics, capital flows (US Treasury TIC data) and the Trade Checklist.
+- Only the Trade Checklist is left for you to fill in. Fed speech tone, geopolitics and capital flows are scored automatically (see above).
 - Use `--no-calendar` to skip Forex Factory and type the consensus yourself, or `--no-actuals` to leave the News Playbook alone.
 - Thresholds and the choice of CPI or PCE series are set in the `CFG` block at the top of the script.
 - Tested live on 1 January 2027: every source answered. The Stooq gold backup is blocked from cloud servers but should work from a home connection.

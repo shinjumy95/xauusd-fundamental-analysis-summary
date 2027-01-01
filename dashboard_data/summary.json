@@ -1,7 +1,7 @@
 {
  "rows": [
   {
-   "updated": "2027-01-01 11:28",
+   "updated": "2027-01-01 11:59",
    "data_date": "2026-12-31",
    "gold_last": 3596.7,
    "gold_5d_pct": -0.6,
@@ -10,7 +10,7 @@
    "gold_source": "Yahoo GC=F",
    "dxy_source": "Yahoo DX-Y.NYB",
    "lt_bias": "Bearish",
-   "lt_score_pct": -46.0,
+   "lt_score_pct": -50.0,
    "lt_why": "Weighted factors agree enough to set a direction.",
    "tier1_clash": "No",
    "price_tiebreaker": "None",
