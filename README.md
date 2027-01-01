@@ -11,7 +11,7 @@ An Excel playbook that turns the XAUUSD (gold) fundamentals from a forex fundame
 | `build_workbook.py` | Rebuilds the workbook from scratch with sample inputs. **Overwrites** the workbook in this folder. |
 | `horizon_guide.py` | Adds the **Horizon Guide** sheet (how long short-term and long-term mean, and each factor's window). `build_workbook.py` uses it; run it alone to add the sheet to an existing workbook. |
 | `export_dashboard_data.py` | Recalculates the workbook with LibreOffice and writes its results to `dashboard_data/` as JSON for the online dashboard. |
-| `build_public_page.py`, `public/` | Builds `public/index.html`, a page with the week's numbers built in, from `dashboard_data/` and `public/template.html`. |
+| `build_public_page.py`, `public/` | Builds `public/index.html`, a page with the week's numbers built in, from `dashboard_data/` and `public/template.html`, and `public/workbook.json`, every workbook sheet (calculated values and colours) shown as tabs on the page. Needs LibreOffice. |
 | `dashboard/index.html` | A copy of the online dashboard's page, kept for reference. The live page is stored with the dashboard itself. |
 
 ## Workbook sheets
@@ -40,7 +40,7 @@ It is private to its owner until shared. A scheduled task updates the workbook e
 A simpler copy with the week's numbers built in, readable without signing in to Claude once its public link is turned on (Share on the page):
 https://claude.ai/artifact/UcB17Mv4wfvn183wjPAUxh
 
-The Sunday task rebuilds it with `build_public_page.py` and republishes it. Anyone with the link can read everything on it.
+It also shows every sheet of the workbook as tabs (read-only, with calculated values). The scheduled tasks rebuild it with `build_public_page.py` and republish it. Anyone with the link can read everything on it, including every workbook sheet.
 
 ## Updating with live data
 

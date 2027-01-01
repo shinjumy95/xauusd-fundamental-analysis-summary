@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XAUUSD weekly bias</title>
-<meta name="claude:search" content="A weekly one-page summary of the fundamental bias for gold against the US dollar (XAUUSD). It shows the week's trading plan and position size, long-term and short-term bias, an intermarket check, the factor scores behind the bias, US economic releases and a two-year chart of gold against the dollar index. Also called a gold market outlook or fundamentals scorecard.">
+<meta name="claude:search" content="A weekly one-page summary of the fundamental bias for gold against the US dollar (XAUUSD). It shows the week's trading plan and position size, long-term and short-term bias, an intermarket check, the factor scores behind the bias, US economic releases and a two-year chart of gold against the dollar index, and every sheet of the Excel workbook behind it as tabs. Also called a gold market outlook or fundamentals scorecard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -41,6 +41,16 @@ td.nw{white-space:nowrap}td.why{color:var(--mute);font-size:14px}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dot{display:inline-block;width:10px;height:10px;margin-right:6px;background:currentColor;vertical-align:baseline}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.tabs button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sheet{overflow:auto;max-height:80vh;border:1px solid var(--line);background:#fff;color:#111;color-scheme:light}
+.sheet table{border-collapse:collapse;font-size:13px;width:max-content;min-width:100%}
+.sheet td{padding:4px 6px;vertical-align:top;white-space:pre-wrap;border:1px solid transparent;line-height:1.4}
+.sheet td.bd{border-color:#ebb9cb}
+.sheet td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wbnote{font-size:14px;color:var(--mute);margin:10px 0 0}
 footer{font-size:14px;color:var(--mute)}
 footer ul{padding-left:1.1em;margin:8px 0 0;max-width:80ch}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
@@ -95,7 +105,17 @@ footer ul{padding-left:1.1em;margin:8px 0 0;max-width:80ch}
  </div>
 </section>
 
-<footer class="band">
+<section class="band" id="workbook">
+ <div class="wrap">
+  <h2>The workbook</h2>
+  <p class="sub">Every sheet of the Excel workbook behind this page, with its calculated values, updated with each run. Pick a sheet; wide sheets scroll sideways.</p>
+  <div class="tabs" id="wbtabs" role="tablist" aria-label="Workbook sheets"></div>
+  <div class="sheet" id="wb" role="tabpanel" aria-live="polite"><p style="padding:12px;margin:0">Loading the workbook…</p></div>
+  <p class="wbnote">Green cells were filled automatically; yellow cells are inputs; blue, orange and purple mark short-term, long-term and both.</p>
+ </div>
+</section>
+
+<footer class="band plane">
  <div class="wrap">
   <b>How this page is made</b>
   <ul>
@@ -192,6 +212,41 @@ function draw() {
   hit.onpointerleave = () => { tip.hidden = true; rule.setAttribute('opacity', 0); dots.forEach((d) => d.setAttribute('opacity', 0)); };
 }
 const chartObserver = new ResizeObserver(draw); chartObserver.observe(svg);
+
+const wbEl = $('wb'), tabsEl = $('wbtabs');
+let sheets = [];
+const cellHtml = (d) => {
+  if (d === 0) return '';
+  if (!d) return '<td></td>';
+  const v = d.v || '';
+  let bg = d.f ? '#' + d.f : '';
+  if (!bg && /^(Bullish|TAKE TRADE)/.test(v)) bg = '#C6EFCE';
+  if (!bg && /^(Bearish|SKIP)/.test(v)) bg = '#FFC7CE';
+  const st = [bg && 'background:' + bg, d.c && 'color:#' + d.c, d.b && 'font-weight:600', d.i && 'font-style:italic',
+    d.s && 'font-size:' + (d.s >= 14 ? 18 : 15) + 'px'].filter(Boolean).join(';');
+  const cls = [d.n && 'n', d.bd && 'bd'].filter(Boolean).join(' ');
+  return `<td${cls ? ` class="${cls}"` : ''}${st ? ` style="${st}"` : ''}${d.cs ? ` colspan="${d.cs}"` : ''}${d.rs ? ` rowspan="${d.rs}"` : ''}>${esc(v)}</td>`;
+};
+function showSheet(i) {
+  const s = sheets[i]; if (!s) return;
+  tabsEl.querySelectorAll('button').forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.tabIndex = j === i ? 0 : -1; });
+  wbEl.setAttribute('aria-labelledby', 'wbtab-' + i);
+  const cols = s.cols.map((w) => `<col style="width:${Math.max(4, Math.round(w * 1.05))}ch">`).join('');
+  wbEl.innerHTML = `<table><colgroup>${cols}</colgroup><tbody>${s.rows.map((r) => '<tr>' + r.map(cellHtml).join('') + '</tr>').join('')}</tbody></table>`;
+  wbEl.scrollTop = 0; wbEl.scrollLeft = 0;
+}
+fetch('workbook.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => {
+  sheets = j.sheets || [];
+  tabsEl.innerHTML = sheets.map((s, i) => `<button type="button" role="tab" id="wbtab-${i}" aria-controls="wb">${esc(s.name)}</button>`).join('');
+  tabsEl.onclick = (e) => { const b = e.target.closest('button'); if (b) showSheet(+b.id.slice(6)); };
+  tabsEl.onkeydown = (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const cur = [...tabsEl.children].findIndex((b) => b.getAttribute('aria-selected') === 'true');
+    const next = (cur + (e.key === 'ArrowRight' ? 1 : -1) + sheets.length) % sheets.length;
+    showSheet(next); tabsEl.children[next].focus(); tabsEl.children[next].scrollIntoView({block: 'nearest', inline: 'nearest'});
+  };
+  showSheet(0);
+}).catch(() => { wbEl.innerHTML = '<p style="padding:12px;margin:0">Couldn\'t load the workbook.</p>'; });
 }
 </script>
 </body>
