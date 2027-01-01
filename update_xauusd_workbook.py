@@ -6,18 +6,20 @@ What it fills (yellow input cells):
   * Correlation Check  - Up / Down / Flat for USDX, AUD/USD, NZD/USD, USD/CHF, USD/CAD,
                          EUR/USD, US 10Y yield, EUR/JPY
   * Bias Scorecard     - every score except Geopolitical risk (manual) and Correlated pairs (formula)
-  * News Playbook      - ACTUAL figures for the latest US releases (+ the period they cover).
-                         CONSENSUS stays manual: type it from Forex Factory / Investing.com.
+  * News Playbook      - CONSENSUS forecasts and release times for this week's US releases (Forex Factory),
+                         and ACTUAL figures (FRED) once each release is out and FRED has the new figure
   * Conflict Resolver  - long-term factor scores, price tie-breaker, COT label, and the
                          short-term event scores (from the News Playbook surprises)
   * Data Log           - new sheet listing every value written, the numbers behind it and the source
 
-Left for you: consensus forecasts, Fed-speech tone, geopolitics, capital flows (TIC), trade checklist.
+Left for you: Fed-speech tone, geopolitics, capital flows (TIC), trade checklist.
 
 Data sources (free, no API key):
   * FRED (St. Louis Fed)  - yields, real yields, Fed funds, CPI, PCE, jobs, GDP, retail sales, UMich, trade
   * Yahoo Finance         - DXY, gold futures, FX pairs, VIX  (via the yfinance package)
+                            If Yahoo is blocked: FRED for FX, dollar index and VIX; Stooq for gold
   * CFTC                  - Commitments of Traders, gold managed-money positions
+  * Forex Factory         - this week's calendar feed (consensus forecasts, release times)
 
 Install once:
     pip install pandas requests yfinance openpyxl
@@ -27,6 +29,7 @@ Run (workbook in the same folder):
     python update_xauusd_workbook.py --dry-run            # show what would change, save nothing
     python update_xauusd_workbook.py --file "C:/path/XAUUSD_Fundamental_to_Technical_Guide.xlsx"
     python update_xauusd_workbook.py --no-actuals         # don't touch News Playbook actuals
+    python update_xauusd_workbook.py --no-calendar        # skip Forex Factory (consensus stays as typed)
 
 A timestamped backup of the workbook is saved before every update.
 Close the workbook in Excel before running. Open it afterwards: Excel recalculates all formulas.
@@ -39,6 +42,7 @@ import io
 import shutil
 import sys
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import requests
@@ -86,7 +90,8 @@ _cache: dict[str, pd.Series] = {}
 def fred(series_id: str) -> pd.Series:
     key = "FRED:" + series_id
     if key not in _cache:
-        r = requests.get(FRED_URL.format(series_id), headers=HTTP_HEADERS, timeout=30)
+        # FRED stalls some custom User-Agent headers, so use the requests default here
+        r = requests.get(FRED_URL.format(series_id), timeout=30)
         r.raise_for_status()
         df = pd.read_csv(io.StringIO(r.text))
         df.columns = ["date", "value"]
@@ -99,18 +104,76 @@ def fred(series_id: str) -> pd.Series:
     return _cache[key]
 
 
-def yahoo(name: str) -> pd.Series:
-    key = "YF:" + name
-    if key not in _cache:
-        import yfinance as yf  # imported here so --help works without it
-        hist = yf.Ticker(YAHOO[name]).history(period="3y", auto_adjust=False)
-        if hist.empty:
-            raise RuntimeError(f"Yahoo Finance returned no data for {YAHOO[name]}")
-        s = hist["Close"].dropna()
-        if getattr(s.index, "tz", None) is not None:
-            s.index = s.index.tz_localize(None)
-        _cache[key] = s.sort_index()
-    return _cache[key]
+_yahoo_down = False
+_src: dict[str, str] = {}  # which source each price series actually came from
+
+# FRED fallbacks when Yahoo Finance is unreachable (FRED FX rates are daily, published weekly)
+FRED_FALLBACK = {
+    "DXY": ("DTWEXBGS", "FRED DTWEXBGS (broad trade-weighted dollar, not DXY)"),
+    "AUDUSD": ("DEXUSAL", "FRED DEXUSAL"),
+    "NZDUSD": ("DEXUSNZ", "FRED DEXUSNZ"),
+    "USDCHF": ("DEXSZUS", "FRED DEXSZUS"),
+    "USDCAD": ("DEXCAUS", "FRED DEXCAUS"),
+    "EURUSD": ("DEXUSEU", "FRED DEXUSEU"),
+    "VIX": ("VIXCLS", "FRED VIXCLS"),
+}
+
+
+def _yahoo_raw(name: str) -> pd.Series:
+    import yfinance as yf  # imported here so --help works without it
+    hist = yf.Ticker(YAHOO[name]).history(period="3y", auto_adjust=False, timeout=20)
+    if hist.empty:
+        raise RuntimeError(f"Yahoo Finance returned no data for {YAHOO[name]}")
+    s = hist["Close"].dropna()
+    if getattr(s.index, "tz", None) is not None:
+        s.index = s.index.tz_localize(None)
+    return s.sort_index()
+
+
+def _stooq_gold() -> pd.Series:
+    r = requests.get("https://stooq.com/q/d/l/?s=xauusd&i=d", headers=HTTP_HEADERS, timeout=20)
+    r.raise_for_status()
+    df = pd.read_csv(io.StringIO(r.text))
+    if "Close" not in df.columns:
+        raise RuntimeError("Stooq returned no price data")
+    s = pd.Series(pd.to_numeric(df["Close"], errors="coerce").values, index=pd.to_datetime(df["Date"]))
+    return s.dropna().sort_index()
+
+
+def price(name: str) -> pd.Series:
+    """Daily closes: Yahoo Finance first; if it is unreachable, FRED (FX, dollar index, VIX) or Stooq (gold)."""
+    global _yahoo_down
+    key = "PX:" + name
+    if key in _cache:
+        return _cache[key]
+    errors = []
+    if not _yahoo_down:
+        try:
+            _cache[key], _src[name] = _yahoo_raw(name), f"Yahoo {YAHOO[name]}"
+            return _cache[key]
+        except Exception as e:  # blocked / rate-limited: stop asking Yahoo for the rest of the run
+            _yahoo_down = True
+            errors.append(f"Yahoo: {e}")
+    try:
+        if name in FRED_FALLBACK:
+            sid, label = FRED_FALLBACK[name]
+            s = fred(sid)
+        elif name == "EURJPY":
+            eur, jpy = fred("DEXUSEU"), fred("DEXJPUS")
+            s, label = (eur * jpy).dropna(), "FRED DEXUSEU x DEXJPUS"
+        elif name == "GOLD":
+            s, label = _stooq_gold(), "Stooq XAUUSD"
+        else:
+            raise RuntimeError("no fallback source")
+    except Exception as e:
+        errors.append(f"fallback: {e}")
+        raise RuntimeError("; ".join(errors))
+    _cache[key], _src[name] = s, label
+    return s
+
+
+def src(*names: str) -> str:
+    return ", ".join(_src.get(n, n) for n in names)
 
 
 def cot_gold_net() -> pd.Series:
@@ -212,8 +275,8 @@ def inflation_score():
 
 
 def usd_trend_score():
-    t, basis = trend(yahoo("DXY"), CFG["sma_days"], CFG["slope_lookback"])
-    return {"Down": 1, "Up": -1, "Flat": 0}[t], f"DXY {t}: {basis}", "Yahoo DX-Y.NYB"
+    t, basis = trend(price("DXY"), CFG["sma_days"], CFG["slope_lookback"])
+    return {"Down": 1, "Up": -1, "Flat": 0}[t], f"Dollar index {t}: {basis}", src("DXY")
 
 
 def ten_year_short():
@@ -232,7 +295,7 @@ def real_yield_long():
 
 
 def risk_sentiment():
-    vix, gold, dxy = yahoo("VIX"), yahoo("GOLD"), yahoo("DXY")
+    vix, gold, dxy = price("VIX"), price("GOLD"), price("DXY")
     v = vix.iloc[-1] / vix.iloc[-6] - 1
     g = gold.iloc[-1] / gold.iloc[-6] - 1
     d = dxy.iloc[-1] / dxy.iloc[-6] - 1
@@ -245,7 +308,7 @@ def risk_sentiment():
     else:
         score, why = 0, "no clear flow"
     basis = f"5-day: VIX {v:+.1%}, gold {g:+.1%}, DXY {d:+.1%} -> {why}"
-    return score, basis, "Yahoo ^VIX, GC=F, DX-Y.NYB"
+    return score, basis, src("VIX", "GOLD", "DXY")
 
 
 def cot_signal():
@@ -274,9 +337,9 @@ def fed_cycle():
 
 
 def weekly_dxy():
-    w = yahoo("DXY").resample("W-FRI").last().dropna()
+    w = price("DXY").resample("W-FRI").last().dropna()
     t, basis = trend(w, CFG["weekly_sma"], CFG["weekly_slope_lookback"])
-    return {"Down": 1, "Up": -1, "Flat": 0}[t], f"Weekly DXY {t}: {basis}", "Yahoo DX-Y.NYB"
+    return {"Down": 1, "Up": -1, "Flat": 0}[t], f"Weekly dollar index {t}: {basis}", src("DXY")
 
 
 def growth_outlook():
@@ -296,7 +359,7 @@ def trade_balance():
 
 
 def price_tiebreaker():
-    w = yahoo("GOLD").resample("W-FRI").last().dropna()
+    w = price("GOLD").resample("W-FRI").last().dropna()
     n = CFG["breakout_weeks"]
     structure = w.iloc[-(n + 4):-4]  # the range before the last month
     hi, lo, last, sma = structure.max(), structure.min(), w.iloc[-1], w.iloc[-n:].mean()
@@ -306,7 +369,7 @@ def price_tiebreaker():
         res = "Down"
     else:
         res = "None"
-    return res, f"Gold weekly close {last:,.1f} vs prior {n}-week range {lo:,.1f}-{hi:,.1f}", "Yahoo GC=F"
+    return res, f"Gold weekly close {last:,.1f} vs prior {n}-week range {lo:,.1f}-{hi:,.1f}", src("GOLD")
 
 
 # News Playbook actuals: label prefix -> (FRED series, transform, frequency, unit note)
@@ -382,55 +445,154 @@ def update_correlation(wb, w):
     sh = "Correlation Check"
     ws = wb[sh]
     items = [
-        ("US Dollar Index", lambda: yahoo("DXY"), "Yahoo DX-Y.NYB"),
-        ("AUD/USD", lambda: yahoo("AUDUSD"), "Yahoo AUDUSD=X"),
-        ("NZD/USD", lambda: yahoo("NZDUSD"), "Yahoo NZDUSD=X"),
-        ("USD/CHF", lambda: yahoo("USDCHF"), "Yahoo USDCHF=X"),
-        ("USD/CAD", lambda: yahoo("USDCAD"), "Yahoo USDCAD=X"),
-        ("EUR/USD", lambda: yahoo("EURUSD"), "Yahoo EURUSD=X"),
-        ("US 10-year Treasury yield", lambda: fred("DGS10"), "FRED DGS10"),
-        ("EUR/JPY", lambda: yahoo("EURJPY"), "Yahoo EURJPY=X"),
+        ("US Dollar Index", "DXY"), ("AUD/USD", "AUDUSD"), ("NZD/USD", "NZDUSD"), ("USD/CHF", "USDCHF"),
+        ("USD/CAD", "USDCAD"), ("EUR/USD", "EURUSD"), ("US 10-year Treasury yield", None), ("EUR/JPY", "EURJPY"),
     ]
-    for label, get, src in items:
+    for label, name in items:
         row = find_row(ws, "A", label)
+        get = (lambda n=name: price(n)) if name else (lambda: fred("DGS10"))
         res = safe(w, sh, label, lambda: trend(get(), CFG["sma_days"], CFG["slope_lookback"]))
         if res:
-            w.put(sh, f"E{row}", res[0], label, res[1], src)
+            w.put(sh, f"E{row}", res[0], label, res[1], src(name) if name else "FRED DGS10")
 
 
-def update_actuals(wb, w):
+# --------------------------------------------------------------------------------------
+# Forex Factory calendar (consensus forecasts + release times)
+# --------------------------------------------------------------------------------------
+FF_URL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"  # Forex Factory's weekly feed (this week only)
+ET = ZoneInfo("America/New_York")
+DATE_FMT = "%Y-%m-%d %H:%M ET"
+
+# workbook label -> (Forex Factory title test, which period the release reports, reset window in days)
+#   "prev_month": month before the release (NFP, CPI, PCE, retail)   "same_month": UMich (preliminary)
+#   "prev_quarter": last completed quarter (GDP)                      "on_date": FOMC decision
+FF_MAP = {
+    "FOMC rate decision": (lambda t: t == "Federal Funds Rate", "on_date", 3),
+    "Non-Farm Payrolls": (lambda t: t == "Non-Farm Employment Change", "prev_month", 2),
+    "Unemployment rate": (lambda t: t == "Unemployment Rate", "prev_month", 2),
+    "CPI": (lambda t: t == ("Core CPI m/m" if CFG["cpi_series"] == "CPILFESL" else "CPI m/m"), "prev_month", 3),
+    "PCE price index": (lambda t: t == ("Core PCE Price Index m/m" if CFG["pce_series"] == "PCEPILFE"
+                                        else "PCE Price Index m/m"), "prev_month", 3),
+    "GDP": (lambda t: t.endswith("GDP q/q"), "prev_quarter", 1),
+    "Retail Sales": (lambda t: t == "Retail Sales m/m", "prev_month", 1),
+    "UMich Consumer Sentiment": (lambda t: "UoM Consumer Sentiment" in t, "same_month", 1),
+}
+
+
+def ff_calendar() -> list[dict]:
+    r = requests.get(FF_URL, headers=HTTP_HEADERS, timeout=30)
+    if r.status_code == 429:
+        raise RuntimeError("Forex Factory limits how often its feed can be read; wait about 5 minutes and run again")
+    r.raise_for_status()
+    try:
+        data = r.json()
+    except ValueError:
+        raise RuntimeError("Forex Factory refused the request (it limits how often the feed can be read; "
+                           "wait a few minutes and run again)")
+    return [e for e in data if e.get("country") == "USD"]
+
+
+def ff_number(text) -> float | None:
+    t = str(text or "").strip().replace(",", "").lstrip("<>")
+    for suffix in ("%", "K", "M", "B"):
+        t = t.removesuffix(suffix)
+    try:
+        return float(t)
+    except ValueError:
+        return None
+
+
+def parse_release(v) -> dt.datetime | None:
+    if isinstance(v, dt.datetime):
+        return v.replace(tzinfo=ET) if v.tzinfo is None else v
+    if isinstance(v, str):
+        try:
+            return dt.datetime.strptime(v, DATE_FMT).replace(tzinfo=ET)
+        except ValueError:
+            return None
+    return None
+
+
+def expected_period_ok(obs: pd.Timestamp, release: dt.datetime, rule: str) -> bool:
+    rel = pd.Timestamp(release.astimezone(ET).date())
+    if rule == "on_date":
+        return obs >= rel
+    if rule == "prev_quarter":
+        return obs.to_period("Q") == rel.to_period("Q") - 1
+    want = rel.to_period("M") - (1 if rule == "prev_month" else 0)
+    return obs.to_period("M") == want
+
+
+def _header(ws, ref, text, width):
+    c = ws[ref]
+    c.value = text
+    c.fill, c.font = PatternFill("solid", fgColor="3A3A3A"), Font(bold=True, color="FFFFFF")
+    c.alignment = Alignment(wrap_text=True)
+    ws.column_dimensions[ref[0]].width = width
+
+
+def update_actuals(wb, w, ff_events, now):
+    """Consensus from Forex Factory, actual from FRED - only once the release has happened and FRED has it."""
     sh = "News Playbook"
     ws = wb[sh]
-    hdr = ws["L4"]
     if not w.dry:
-        hdr.value = "Actual covers (auto)"
-        hdr.fill, hdr.font = PatternFill("solid", fgColor="3A3A3A"), Font(bold=True, color="FFFFFF")
-        hdr.alignment = Alignment(wrap_text=True)
-        ws.column_dimensions["L"].width = 24
+        _header(ws, "L4", "Actual covers (auto)", 30)
+        _header(ws, "M4", "Release time (auto)", 20)
     for label, (series, fn, freq, unit) in ACTUALS.items():
         row = find_row(ws, "A", label)
         sid = series or (CFG["cpi_series"] if label == "CPI" else CFG["pce_series"])
+        test, rule, _ = FF_MAP[label]
 
-        def calc(sid=sid, fn=fn, freq=freq):
+        release = None
+        if ff_events is not None:
+            ev = next((e for e in ff_events if test(e.get("title", ""))), None)
+            if ev:
+                release = dt.datetime.fromisoformat(ev["date"]).astimezone(ET)
+                w.put(sh, f"M{row}", release.strftime(DATE_FMT), f"{label} release", ev["title"], "Forex Factory")
+                cons = ff_number(ev.get("forecast"))
+                if cons is not None:
+                    cons = int(cons) if cons.is_integer() else cons
+                    w.put(sh, f"E{row}", cons, f"{label} consensus",
+                          f"{ev['title']} forecast {ev.get('forecast')} (previous {ev.get('previous')})", "Forex Factory")
+        if release is None:
+            release = parse_release(ws[f"M{row}"].value)  # from an earlier run this week
+
+        def calc(sid=sid, fn=fn):
             s = fn(fred(sid))
-            return float(s.iloc[-1]), period_label(s.index[-1], freq)
+            return float(s.iloc[-1]), s.index[-1]
 
         res = safe(w, sh, label, calc)
-        if res:
-            val, per = res
-            val = int(val) if float(val).is_integer() else val
+        if not res:
+            continue
+        val, obs = res
+        val = int(val) if float(val).is_integer() else val
+        per = period_label(obs, freq)
+        if release is not None and release > now:
+            w.put(sh, f"F{row}", None, f"{label} actual", f"not released yet (due {release.strftime(DATE_FMT)})", "")
+            w.put(sh, f"L{row}", f"awaiting release (FRED latest: {per})", f"{label} period", "", f"FRED {sid}")
+        elif release is not None and not expected_period_ok(obs, release, rule):
+            w.put(sh, f"F{row}", None, f"{label} actual", "FRED has not published the new figure yet", f"FRED {sid}")
+            w.put(sh, f"L{row}", f"FRED not updated yet (latest: {per}) - run again later", f"{label} period", "",
+                  f"FRED {sid}")
+        else:
             w.put(sh, f"F{row}", val, f"{label} actual", f"{val} ({unit}), period {per}", f"FRED {sid}")
             w.put(sh, f"L{row}", per, f"{label} period", "period the actual refers to", f"FRED {sid}")
 
 
-def playbook_surprises(wb) -> dict[str, int | None]:
-    """Gold score per release from consensus (E) vs actual (F): +1 gold-bullish, -1 bearish, None if no consensus."""
+def playbook_surprises(wb, now) -> dict[str, int | None]:
+    """Gold score per release from consensus (E) vs actual (F): +1 gold-bullish, -1 bearish.
+    None if there is no consensus/actual, or the release is older than its reset window (column M)."""
     ws = wb["News Playbook"]
     out = {}
     for label in ["FOMC rate decision", "Fed Chair", "Non-Farm Payrolls", "Unemployment rate", "CPI",
                   "PCE price index", "GDP", "Retail Sales", "UMich Consumer Sentiment"]:
         r = find_row(ws, "A", label)
         cons, act, usd_pos = ws[f"E{r}"].value, ws[f"F{r}"].value, ws[f"C{r}"].value
+        release = parse_release(ws[f"M{r}"].value)
+        window = FF_MAP[label][2] if label in FF_MAP else None
+        if release is not None and window is not None and now - release > dt.timedelta(days=window):
+            out[label] = None  # event has expired
+            continue
         if not isinstance(cons, (int, float)) or not isinstance(act, (int, float)):
             out[label] = None
             continue
@@ -557,6 +719,7 @@ def main(argv=None):
     p.add_argument("--file", default=str(Path(__file__).with_name("XAUUSD_Fundamental_to_Technical_Guide.xlsx")))
     p.add_argument("--dry-run", action="store_true", help="show changes, save nothing")
     p.add_argument("--no-actuals", action="store_true", help="leave News Playbook actuals alone")
+    p.add_argument("--no-calendar", action="store_true", help="don't read consensus from Forex Factory")
     p.add_argument("--no-backup", action="store_true")
     a = p.parse_args(argv)
 
@@ -567,10 +730,12 @@ def main(argv=None):
     w = Writer(wb, a.dry_run)
 
     try:
+        now = dt.datetime.now(ET)
         update_correlation(wb, w)
         if not a.no_actuals:
-            update_actuals(wb, w)
-        surprises = playbook_surprises(wb)  # uses actuals just written (or existing ones)
+            ff_events = None if a.no_calendar else safe(w, "News Playbook", "Forex Factory calendar", ff_calendar)
+            update_actuals(wb, w, ff_events, now)
+        surprises = playbook_surprises(wb, now)  # uses values just written (or existing ones)
         update_scorecard(wb, w, surprises)
         update_resolver(wb, w, surprises)
     except LayoutError as e:

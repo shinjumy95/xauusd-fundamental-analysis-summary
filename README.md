@@ -38,12 +38,20 @@ python update_xauusd_workbook.py
 ```
 
 - Close the workbook in Excel first. A timestamped backup is saved before each update.
-- No API keys are needed. The data comes from FRED, the CFTC Commitments of Traders report, and Yahoo Finance (via `yfinance`).
-- You still enter these by hand: consensus forecasts (from Forex Factory or Investing.com), the tone of Fed speeches, geopolitics, capital flows (US Treasury TIC data) and the Trade Checklist.
-- Before you enter a consensus, check that News Playbook column L (the period each Actual covers) matches the release the consensus is for.
+- No API keys are needed. Data sources:
+  - **FRED**: yields, real yields, Fed funds, CPI, PCE, jobs, GDP, retail sales, UMich, trade balance.
+  - **Yahoo Finance** (via `yfinance`): DXY, gold, FX pairs, VIX. If Yahoo is blocked or rate-limited, FX, the dollar index and VIX come from FRED instead, and gold from Stooq.
+  - **CFTC**: the gold Commitments of Traders report.
+  - **Forex Factory** weekly calendar feed: consensus forecasts and release times for this week's US releases.
+- How consensus and actuals are handled:
+  - Consensus (column E) and release time (column M) come from Forex Factory. The feed covers the current week only, so run the script at the start of each week and again after each release.
+  - The Actual (column F) is filled only after the release time has passed and FRED has published the new period. Column L shows the period, or why it is still waiting.
+  - Each short-term score expires after its reset window: FOMC and CPI/PCE 3 days, NFP 2 days, others 1 day.
+  - Forex Factory limits how often its feed can be read. If the script reports that, wait about 5 minutes and run it again.
+- You still enter these by hand: the tone of Fed speeches, geopolitics, capital flows (US Treasury TIC data) and the Trade Checklist.
+- Use `--no-calendar` to skip Forex Factory and type the consensus yourself, or `--no-actuals` to leave the News Playbook alone.
 - Thresholds and the choice of CPI or PCE series are set in the `CFG` block at the top of the script.
-
-The live downloads have not been tested yet. The script's logic was tested on simulated data.
+- Tested live on 1 January 2027: every source answered. The Stooq gold backup is blocked from cloud servers but should work from a home connection.
 
 ## Disclaimer
 
