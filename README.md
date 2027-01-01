@@ -35,6 +35,12 @@ https://claude.ai/artifact/M8YFf1e5u7QbcsmZWftzCp
 
 It is private to its owner until shared. A scheduled task updates the workbook every Sunday at 19:47 UTC, runs `export_dashboard_data.py`, uploads the results to the dashboard and pushes the workbook here.
 
+### Website
+
+The public page is also published with GitHub Pages at
+https://shinjumy95.github.io/xauusd-fundamental-analysis-summary/
+by `.github/workflows/pages.yml`, which redeploys `public/index.html` and `public/workbook.json` each time the scheduled updates push new versions. Pages must be enabled once under Settings → Pages → Source: GitHub Actions.
+
 ### Public page
 
 A simpler copy with the week's numbers built in, readable without signing in to Claude once its public link is turned on (Share on the page):
