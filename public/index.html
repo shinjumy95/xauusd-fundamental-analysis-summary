@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XAUUSD weekly bias</title>
+<meta name="claude:search" content="A weekly one-page summary of the fundamental bias for gold against the US dollar (XAUUSD). It shows the week's trading plan and position size, long-term and short-term bias, an intermarket check, the factor scores behind the bias, US economic releases and a two-year chart of gold against the dollar index. Also called a gold market outlook or fundamentals scorecard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededeb);--mute:light-dark(#5c5c58,#a3a39e);--plane:light-dark(#d8d8d4,#2a2a28);--line:light-dark(#c4c4bf,#3a3a37);--hi:#ffe600;--up:light-dark(#11743a,#5fd08a);--down:light-dark(#b3261e,#ff8a80);--gold:light-dark(#a87400,#e0b040);--usd:light-dark(#111111,#ededeb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.plane{background:var(--plane)}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;font-size:14px;color:var(--mute)}
+header b{color:var(--ink);font-weight:600}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:500;margin:28px 0 12px;max-width:22ch}
+.fig.hi{background:var(--hi);color:#111}.fig.hi p{color:#3d3a1f}
+.lede{font-size:17px;max-width:68ch;margin:0 0 28px;color:var(--mute)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:32px}
+.fig{background:var(--bg);padding:14px 16px}
+.fig p{margin:0;font-size:14px;color:var(--mute)}
+.fig strong{display:block;font-size:26px;font-weight:500;line-height:1.2;margin:2px 0;font-variant-numeric:tabular-nums}
+.bull{color:var(--up)}.bear{color:var(--down)}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.1;font-weight:500;margin:0 0 6px}
+.sub{margin:0 0 18px;color:var(--mute);max-width:70ch}
+.chart{position:relative;height:clamp(260px,42vh,440px)}
+.chart svg{display:block;width:100%;height:100%;overflow:visible}
+.chart text{fill:var(--mute);font:13px "Hanken Grotesk",system-ui,sans-serif}
+.chart .lbl{fill:var(--ink);font-weight:600}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--line);padding:8px 10px;font-size:13px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.tip span{color:var(--mute)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--mute);padding:8px 10px;border-bottom:2px solid var(--ink)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.nw{white-space:nowrap}td.why{color:var(--mute);font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;margin-right:6px;background:currentColor;vertical-align:baseline}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px}
+footer{font-size:14px;color:var(--mute)}
+footer ul{padding-left:1.1em;margin:8px 0 0;max-width:80ch}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band">
+ <div class="wrap">
+  <header><b>XAUUSD weekly bias</b><span id="asof"></span></header>
+  <h1 id="headline">Gold this week</h1>
+  <p class="lede" id="lede"></p>
+  <div class="figs" id="figs"></div>
+  <h2>Gold tends to move against the dollar</h2>
+  <p class="sub">Weekly closes over two years, both rebased to 100 at the start so their moves compare.</p>
+  <div class="chart" id="chart"><svg id="svg" role="img" aria-label="Line chart of weekly gold and dollar index closes over two years, rebased to 100"></svg><div class="tip" id="tip" hidden></div></div>
+ </div>
+</section>
+
+<section class="band plane">
+ <div class="wrap">
+  <h2>What drives the bias</h2>
+  <p class="sub">Each factor scores +1 (supports gold up), 0 or −1. Long-term factors set the direction; the highest-ranked short-term event sets the timing.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Factor</th><th>Horizon</th><th class="n">Weight</th><th class="n">Score</th><th>Effect lasts</th><th>Why</th></tr></thead><tbody id="factors"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap cols">
+  <div>
+   <h2>Intermarket check</h2>
+   <p class="sub">Each market's daily trend against its 50-day average, and what it implies for gold.</p>
+   <div class="scroll"><table class="stack"><thead><tr><th>Market</th><th>Relationship</th><th>Trend</th><th>For gold</th></tr></thead><tbody id="corr"></tbody></table></div>
+  </div>
+  <div>
+   <h2>US releases</h2>
+   <p class="sub">Forecasts from Forex Factory for the current week; latest actuals from FRED.</p>
+   <div class="scroll"><table class="stack"><thead><tr><th>Release</th><th>This week</th><th class="n">Forecast</th><th class="n">Latest actual</th><th>Covers</th></tr></thead><tbody id="rel"></tbody></table></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band plane">
+ <div class="wrap">
+  <b>How this page is made</b>
+  <ul>
+   <li>Every Sunday a scheduled task downloads data from FRED, Yahoo Finance, the CFTC and Forex Factory, scores each factor in an Excel workbook, and republishes this page.</li>
+   <li>Fed speech tone, geopolitics and capital flows are scored by hand and count as neutral until entered.</li>
+   <li>Position size is a share of normal size: 100% when long-term and short-term agree, less when they clash, 0% with no edge.</li>
+   <li>A personal study framework, not financial advice. Weights and thresholds are the author's own choices.</li>
+  </ul>
+ </div>
+</footer>
+
+<script id="data" type="application/json">{"summary":{"updated":"2027-01-01 11:28","data_date":"2026-12-31","gold_last":3596.7,"gold_5d_pct":-0.6,"dxy_last":107.44,"dxy_5d_pct":1.0,"lt_bias":"Bearish","lt_score_pct":-46.0,"st_bias":"Bearish","dominant_event":"Daily risk sentiment","direction":"Bearish","action":"SELL: breakdowns and rallies","size_pct":100.0,"cot_check":"No positioning warning.","confirm_score":-6,"confirm_label":"Bearish – strong"},"factors":[{"factor":"Fed rate cycle","term":"Long-term","weight":3,"score":-1,"lasts":"Months–years","basis":"Fed target upper bound 3.75% -> 4.25% in 6 months (hiking)"},{"factor":"Real yield trend (10Y TIPS, FRED DFII10)","term":"Long-term","weight":3,"score":0,"lasts":"Weeks–months","basis":"10Y real yield 2.93% -> 2.90% over 3 months (-0.03)"},{"factor":"US dollar trend (weekly DXY)","term":"Long-term","weight":2,"score":-1,"lasts":"Weeks–months","basis":"Weekly dollar index Up: last 107.4 vs 50-bar avg 100.6 (avg 4 bars ago 99.97)"},{"factor":"Inflation trend vs 2% target","term":"Long-term","weight":1.5,"score":-1,"lasts":"Months–years","basis":"CPI y/y 3.73% (Nov 2026) vs 3.71% 3 months earlier: Fed seen hiking"},{"factor":"US 10Y nominal yield trend","term":"Long-term","weight":1.5,"score":0,"lasts":"Weeks–months","basis":"10Y 5.29% -> 5.06% over 3 months (-0.23)"},{"factor":"US growth outlook","term":"Long-term","weight":1,"score":0,"lasts":"Months–years","basis":"Unemployment 3-mo avg 4.10% vs prior 3-mo 4.13% (-0.03); rising = weakening"},{"factor":"Capital flows into US (TIC data)","term":"Long-term","weight":0.5,"score":0,"lasts":"Months–years","basis":"entered by hand"},{"factor":"US trade balance","term":"Long-term","weight":0.5,"score":1,"lasts":"Months–years","basis":"Trade balance 3-mo avg -110.0bn vs prior -78.8bn (-40%); more negative = wider deficit"},{"factor":"FOMC decision / statement / presser","term":"Short-term","weight":5,"score":0,"lasts":"Hours–days; months if the rate path shifts → also update long-term","basis":"from News Playbook consensus vs actual (0 = none entered / in line)"},{"factor":"CPI / PCE inflation","term":"Short-term","weight":4,"score":0,"lasts":"Hours–days (reset after ~2-3 days)","basis":"from News Playbook consensus vs actual (0 = none entered / in line)"},{"factor":"Non-Farm Payrolls / unemployment","term":"Short-term","weight":3,"score":0,"lasts":"Minutes–1-2 days (reset after ~2 days)","basis":"from News Playbook consensus vs actual (0 = none entered / in line)"},{"factor":"GDP / Retail Sales / UMich","term":"Short-term","weight":2,"score":0,"lasts":"Minutes–1 day (reset next day)","basis":"from News Playbook consensus vs actual (0 = none entered / in line)"},{"factor":"Fed officials' speeches","term":"Short-term","weight":1,"score":0,"lasts":"Hours–1 day (reset next day)","basis":"from News Playbook consensus vs actual (0 = none entered / in line)"},{"factor":"Geopolitical shock","term":"Short-term","weight":1,"score":0,"lasts":"Hours–days; longer if it escalates","basis":"entered by hand"},{"factor":"Daily risk sentiment","term":"Short-term","weight":1,"score":-1,"lasts":"Intraday–days","basis":"5-day: VIX +12.8%, gold -0.6%, DXY +1.0% -> risk-off, money went to USD"}],"correlations":[{"market":"US Dollar Index (USDX)","relationship":"Inverse","trend":"Up","implied":"Bearish"},{"market":"AUD/USD","relationship":"Positive (~80% historically)","trend":"Down","implied":"Bearish"},{"market":"NZD/USD","relationship":"Positive","trend":"Down","implied":"Bearish"},{"market":"USD/CHF","relationship":"Inverse (CHF ~80% corr. with gold)","trend":"Up","implied":"Bearish"},{"market":"USD/CAD","relationship":"Inverse","trend":"Up","implied":"Bearish"},{"market":"EUR/USD","relationship":"Positive","trend":"Down","implied":"Bearish"},{"market":"US 10-year Treasury yield","relationship":"Inverse","trend":"Flat","implied":"Neutral"},{"market":"EUR/JPY / stock indices (risk)","relationship":"Context only","trend":"Down","implied":"Neutral"}],"releases":[{"release":"FOMC rate decision & statement","release_time":null,"consensus":null,"actual":4.25,"covers":"2026-12-31"},{"release":"Fed Chair / official speeches","release_time":null,"consensus":null,"actual":null,"covers":null},{"release":"Non-Farm Payrolls (NFP)","release_time":null,"consensus":null,"actual":-6,"covers":"Nov 2026"},{"release":"Unemployment rate","release_time":null,"consensus":null,"actual":4,"covers":"Nov 2026"},{"release":"CPI (headline / core)","release_time":null,"consensus":null,"actual":-0.1,"covers":"Nov 2026"},{"release":"PCE price index (Fed's preferred)","release_time":null,"consensus":null,"actual":0.2,"covers":"Nov 2026"},{"release":"GDP","release_time":null,"consensus":null,"actual":4.3,"covers":"2026 Q3"},{"release":"Retail Sales (headline / core)","release_time":null,"consensus":null,"actual":0,"covers":"Nov 2026"},{"release":"UMich Consumer Sentiment","release_time":null,"consensus":null,"actual":51.5,"covers":"Nov 2026"}],"prices":[{"week":"2025-01-03","gold":2654.7,"dxy":108.95},{"week":"2025-01-10","gold":2715.0,"dxy":109.65},{"week":"2025-01-17","gold":2748.7,"dxy":109.35},{"week":"2025-01-24","gold":2778.9,"dxy":107.44},{"week":"2025-01-31","gold":2812.5,"dxy":108.37},{"week":"2025-02-07","gold":2887.6,"dxy":108.04},{"week":"2025-02-14","gold":2900.7,"dxy":106.57},{"week":"2025-02-21","gold":2953.2,"dxy":106.61},{"week":"2025-02-28","gold":2848.5,"dxy":107.61},{"week":"2025-03-07","gold":2914.1,"dxy":103.84},{"week":"2025-03-14","gold":3001.1,"dxy":103.72},{"week":"2025-03-21","gold":3021.4,"dxy":104.09},{"week":"2025-03-28","gold":3086.5,"dxy":104.04},{"week":"2025-04-04","gold":3035.4,"dxy":103.02},{"week":"2025-04-11","gold":3244.6,"dxy":99.78},{"week":"2025-04-18","gold":3328.4,"dxy":99.38},{"week":"2025-04-25","gold":3298.4,"dxy":99.47},{"week":"2025-05-02","gold":3243.3,"dxy":100.0},{"week":"2025-05-09","gold":3344.0,"dxy":100.34},{"week":"2025-05-16","gold":3187.2,"dxy":101.09},{"week":"2025-05-23","gold":3365.8,"dxy":99.11},{"week":"2025-05-30","gold":3288.9,"dxy":99.33},{"week":"2025-06-06","gold":3346.6,"dxy":99.19},{"week":"2025-06-13","gold":3452.8,"dxy":98.18},{"week":"2025-06-20","gold":3385.7,"dxy":98.71},{"week":"2025-06-27","gold":3287.6,"dxy":97.4},{"week":"2025-07-04","gold":3346.5,"dxy":97.18},{"week":"2025-07-11","gold":3364.0,"dxy":97.85},{"week":"2025-07-18","gold":3358.3,"dxy":98.48},{"week":"2025-07-25","gold":3335.6,"dxy":97.65},{"week":"2025-08-01","gold":3399.8,"dxy":98.69},{"week":"2025-08-08","gold":3491.3,"dxy":98.18},{"week":"2025-08-15","gold":3382.6,"dxy":97.85},{"week":"2025-08-22","gold":3418.5,"dxy":97.72},{"week":"2025-08-29","gold":3516.1,"dxy":97.77},{"week":"2025-09-05","gold":3653.3,"dxy":97.77},{"week":"2025-09-12","gold":3686.4,"dxy":97.55},{"week":"2025-09-19","gold":3705.8,"dxy":97.64},{"week":"2025-09-26","gold":3809.0,"dxy":98.15},{"week":"2025-10-03","gold":3908.9,"dxy":97.72},{"week":"2025-10-10","gold":4000.4,"dxy":98.98},{"week":"2025-10-17","gold":4213.3,"dxy":98.43},{"week":"2025-10-24","gold":4137.8,"dxy":98.95},{"week":"2025-10-31","gold":3996.5,"dxy":99.8},{"week":"2025-11-07","gold":4009.8,"dxy":99.6},{"week":"2025-11-14","gold":4094.2,"dxy":99.27},{"week":"2025-11-21","gold":4079.5,"dxy":100.18},{"week":"2025-11-28","gold":4254.9,"dxy":99.46},{"week":"2025-12-05","gold":4243.0,"dxy":98.99},{"week":"2025-12-12","gold":4328.3,"dxy":98.4},{"week":"2025-12-19","gold":4387.3,"dxy":98.6},{"week":"2025-12-26","gold":4552.7,"dxy":98.02},{"week":"2026-01-02","gold":4329.6,"dxy":98.42},{"week":"2026-01-09","gold":4500.9,"dxy":99.13},{"week":"2026-01-16","gold":4595.4,"dxy":99.39},{"week":"2026-01-23","gold":4979.7,"dxy":97.6},{"week":"2026-01-30","gold":4745.1,"dxy":96.99},{"week":"2026-02-06","gold":4979.8,"dxy":97.63},{"week":"2026-02-13","gold":5046.3,"dxy":96.88},{"week":"2026-02-20","gold":5080.9,"dxy":97.8},{"week":"2026-02-27","gold":5247.9,"dxy":97.61},{"week":"2026-03-06","gold":5158.7,"dxy":98.99},{"week":"2026-03-13","gold":5061.7,"dxy":100.36},{"week":"2026-03-20","gold":4574.9,"dxy":99.65},{"week":"2026-03-27","gold":4492.5,"dxy":100.15},{"week":"2026-04-03","gold":4679.7,"dxy":100.03},{"week":"2026-04-10","gold":4787.4,"dxy":98.65},{"week":"2026-04-17","gold":4879.6,"dxy":98.1},{"week":"2026-04-24","gold":4740.9,"dxy":98.51},{"week":"2026-05-01","gold":4644.5,"dxy":98.21},{"week":"2026-05-08","gold":4730.7,"dxy":97.84},{"week":"2026-05-15","gold":4561.9,"dxy":99.27},{"week":"2026-05-22","gold":4523.2,"dxy":99.32},{"week":"2026-05-29","gold":4593.0,"dxy":98.91},{"week":"2026-06-05","gold":4365.3,"dxy":100.07},{"week":"2026-06-12","gold":4238.8,"dxy":99.75},{"week":"2026-06-19","gold":4245.9,"dxy":100.85},{"week":"2026-06-26","gold":4096.3,"dxy":101.36},{"week":"2026-07-03","gold":4125.7,"dxy":100.86},{"week":"2026-07-10","gold":4113.7,"dxy":100.97},{"week":"2026-07-17","gold":4018.8,"dxy":100.75},{"week":"2026-07-24","gold":4070.8,"dxy":101.47},{"week":"2026-07-31","gold":4107.0,"dxy":99.8},{"week":"2026-08-07","gold":4399.7,"dxy":99.6},{"week":"2026-08-14","gold":4437.3,"dxy":99.67},{"week":"2026-08-21","gold":4680.6,"dxy":98.8},{"week":"2026-08-28","gold":4529.9,"dxy":99.7},{"week":"2026-09-04","gold":4476.6,"dxy":99.16},{"week":"2026-09-11","gold":4408.9,"dxy":99.12},{"week":"2026-09-18","gold":4424.9,"dxy":100.22},{"week":"2026-09-25","gold":4321.2,"dxy":100.97},{"week":"2026-10-02","gold":4162.3,"dxy":101.93},{"week":"2026-10-09","gold":4216.3,"dxy":102.21},{"week":"2026-10-16","gold":4181.1,"dxy":101.84},{"week":"2026-10-23","gold":4007.9,"dxy":101.81},{"week":"2026-10-30","gold":3898.9,"dxy":101.88},{"week":"2026-11-06","gold":4074.9,"dxy":102.3},{"week":"2026-11-13","gold":3886.3,"dxy":103.41},{"week":"2026-11-20","gold":3515.4,"dxy":103.81},{"week":"2026-11-27","gold":3639.6,"dxy":104.01},{"week":"2026-12-04","gold":3783.3,"dxy":104.9},{"week":"2026-12-11","gold":3743.7,"dxy":105.51},{"week":"2026-12-18","gold":3677.9,"dxy":106.29},{"week":"2026-12-25","gold":3646.7,"dxy":106.06},{"week":"2027-01-01","gold":3596.7,"dxy":107.44}]}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const S = D.summary;
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tone = (w) => /bull/i.test(w || '') ? 'bull' : /bear/i.test(w || '') ? 'bear' : '';
+const signed = (v, dp = 0, u = '') => v == null || isNaN(+v) ? '—' : (+v > 0 ? '+' : +v < 0 ? '−' : '') + Math.abs(+v).toFixed(dp) + u;
+const num = (v, dp) => v == null || v === '' || isNaN(+v) ? '—' : (+v).toLocaleString('en-US', {minimumFractionDigits: dp, maximumFractionDigits: dp});
+const utcDate = (s) => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
+
+$('asof').textContent = 'Market data to ' + utcDate(S.data_date) + ' · updated ' + S.updated + ' UTC';
+const dir = (S.direction || 'Neutral').toLowerCase();
+const act = (S.action || '').replace(/^WAIT:\s*/, 'wait, ').replace(/:\s*/, ' ').replace(/\b[A-Z]{2,}\b/g, (w) => w.toLowerCase());
+$('headline').textContent = 'Gold is ' + dir + ' this week: ' + act + (+S.size_pct > 0 ? ' at ' + num(S.size_pct, 0) + '% size' : '');
+$('lede').textContent = 'The long-term bias is ' + (S.lt_bias || '—').toLowerCase() + ' (score ' + signed(S.lt_score_pct, 0, '%') + '), and the short-term bias is ' + (S.st_bias || '—').toLowerCase() + ', set by ' + (S.dominant_event || 'no event').toLowerCase() + '. ' + (S.cot_check || '');
+
+const figs = [
+  ['This week\'s plan', num(S.size_pct, 0) + '% size', S.action || '—', 'hi'],
+  ['Long-term bias', S.lt_bias, 'score ' + signed(S.lt_score_pct, 0, '%'), tone(S.lt_bias)],
+  ['Short-term bias', S.st_bias, 'set by ' + (S.dominant_event || '—'), tone(S.st_bias)],
+  ['Intermarket check', S.confirm_label, 'net score ' + signed(S.confirm_score), tone(S.confirm_label)],
+  ['Gold', '$' + num(S.gold_last, 1), signed(S.gold_5d_pct, 1, '%') + ' in 5 days', ''],
+  ['Dollar index', num(S.dxy_last, 2), signed(S.dxy_5d_pct, 1, '%') + ' in 5 days', ''],
+];
+$('figs').innerHTML = figs.map(([k, v, s, t]) => `<div class="fig${t === 'hi' ? ' hi' : ''}"><p>${esc(k)}</p><strong class="${t === 'hi' ? '' : t}">${esc(v ?? '—')}</strong><p>${esc(s)}</p></div>`).join('');
+
+const word = (s) => +s > 0 ? 'bullish' : +s < 0 ? 'bearish' : 'neutral';
+$('factors').innerHTML = D.factors.map((r) => `<tr><td>${esc(r.factor)}</td><td class="nw">${esc(r.term)}</td><td class="n">${esc(num(r.weight, r.weight % 1 ? 1 : 0))}</td><td class="n ${tone(word(r.score))}"><span class="dot"></span>${esc(signed(r.score) + ' ' + word(r.score))}</td><td>${esc(r.lasts || '—')}</td><td class="why">${esc(r.basis || '—')}</td></tr>`).join('');
+$('corr').innerHTML = D.correlations.map((r) => `<tr><td>${esc(r.market)}</td><td>${esc(r.relationship)}</td><td>${esc(r.trend || '—')}</td><td class="${tone(r.implied)}">${esc(r.implied || '—')}</td></tr>`).join('');
+const relTime = (v) => { const m = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) ET$/.exec(v || ''); return m ? new Date(m[1] + 'T00:00:00Z').toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'}) + ', ' + m[2] + ' ET' : 'Not this week'; };
+$('rel').innerHTML = D.releases.map((r) => `<tr><td>${esc(r.release)}</td><td>${esc(relTime(r.release_time))}</td><td class="n">${esc(r.consensus ?? '—')}</td><td class="n">${esc(r.actual ?? '—')}</td><td>${esc(r.covers || '—')}</td></tr>`).join('');
+
+const rows = D.prices.map((r) => ({d: new Date(r.week + 'T00:00:00Z'), g: +r.gold, u: +r.dxy})).filter((r) => r.g > 0 && r.u > 0);
+const g0 = rows[0].g, u0 = rows[0].u;
+const series = [
+  {name: 'Gold', col: 'var(--gold)', v: (r) => r.g / g0 * 100, raw: (r) => '$' + num(r.g, 1)},
+  {name: 'Dollar index', col: 'var(--usd)', v: (r) => r.u / u0 * 100, raw: (r) => num(r.u, 2)},
+];
+const svg = $('svg'), tip = $('tip'), NS = 'http://www.w3.org/2000/svg';
+const el = (tag, at, txt) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; };
+function draw() {
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
+  svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const m = {t: 10, r: W < 500 ? 96 : 120, b: 28, l: 34};
+  const vals = rows.flatMap((r) => series.map((s) => s.v(r))).concat(100);
+  let lo = Math.floor(Math.min(...vals) / 10) * 10, hi = Math.ceil(Math.max(...vals) / 10) * 10;
+  const t0 = rows[0].d.getTime(), t1 = rows[rows.length - 1].d.getTime();
+  const x = (d) => m.l + (d.getTime() - t0) / (t1 - t0) * (W - m.l - m.r);
+  const y = (v) => H - m.b - (v - lo) / (hi - lo) * (H - m.t - m.b);
+  const step = (hi - lo) / 10 > 4 ? 20 : 10;
+  for (let v = lo; v <= hi; v += step) {
+    svg.append(el('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v === 100 ? 'var(--ink)' : 'var(--line)', 'stroke-dasharray': v === 100 ? '3 3' : ''}));
+    svg.append(el('text', {x: m.l - 6, y: y(v), 'text-anchor': 'end', 'dominant-baseline': 'middle'}, v));
+  }
+  const months = Math.max(1, Math.round(24 / Math.max(2, Math.floor((W - m.l - m.r) / 80))));
+  const c = new Date(Date.UTC(rows[0].d.getUTCFullYear(), rows[0].d.getUTCMonth() + 1, 1));
+  for (; c.getTime() <= t1; c.setUTCMonth(c.getUTCMonth() + months)) {
+    svg.append(el('text', {x: x(c), y: H - 8, 'text-anchor': 'middle'}, c.toLocaleDateString('en-GB', {month: 'short', year: '2-digit', timeZone: 'UTC'})));
+  }
+  const ends = [];
+  for (const s of series) {
+    svg.append(el('path', {d: rows.map((r, i) => (i ? 'L' : 'M') + x(r.d).toFixed(1) + ',' + y(s.v(r)).toFixed(1)).join(''), fill: 'none', stroke: s.col, 'stroke-width': 2.5}));
+    const last = rows[rows.length - 1];
+    svg.append(el('circle', {cx: x(last.d), cy: y(s.v(last)), r: 4, fill: s.col}));
+    ends.push({s, y: y(s.v(last)), x: x(last.d)});
+  }
+  ends.sort((a, b) => a.y - b.y);
+  if (ends[1].y - ends[0].y < 18) { const mid = (ends[0].y + ends[1].y) / 2; ends[0].y = mid - 9; ends[1].y = mid + 9; }
+  for (const e of ends) svg.append(el('text', {class: 'lbl', x: e.x + 8, y: e.y, 'dominant-baseline': 'middle'}, e.s.name + ' ' + Math.round(e.s.v(rows[rows.length - 1]))));
+  const rule = el('line', {y1: m.t, y2: H - m.b, stroke: 'var(--mute)', opacity: 0}); svg.append(rule);
+  const dots = series.map((s) => { const d = el('circle', {r: 5, fill: s.col, opacity: 0}); svg.append(d); return d; });
+  const hit = el('rect', {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent'}); svg.append(hit);
+  hit.onpointermove = (ev) => {
+    const px = ev.clientX - svg.getBoundingClientRect().left;
+    let best = rows[0]; for (const r of rows) if (Math.abs(x(r.d) - px) < Math.abs(x(best.d) - px)) best = r;
+    const cx = x(best.d); rule.setAttribute('x1', cx); rule.setAttribute('x2', cx); rule.setAttribute('opacity', 1);
+    series.forEach((s, i) => { dots[i].setAttribute('cx', cx); dots[i].setAttribute('cy', y(s.v(best))); dots[i].setAttribute('opacity', 1); });
+    tip.innerHTML = '<div>Week of ' + esc(utcDate(best.d.toISOString().slice(0, 10))) + '</div>' + series.map((s) => `<div><span>${esc(s.name)}: </span>${esc(s.raw(best))}</div>`).join('');
+    tip.hidden = false; const tw = tip.offsetWidth; tip.style.left = (cx + 12 + tw > W ? cx - 12 - tw : cx + 12) + 'px';
+  };
+  hit.onpointerleave = () => { tip.hidden = true; rule.setAttribute('opacity', 0); dots.forEach((d) => d.setAttribute('opacity', 0)); };
+}
+const chartObserver = new ResizeObserver(draw); chartObserver.observe(svg);
+}
+</script>
+</body>
+</html>

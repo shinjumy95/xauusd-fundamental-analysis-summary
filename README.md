@@ -10,6 +10,7 @@ An Excel playbook that turns the XAUUSD (gold) fundamentals from a forex fundame
 | `update_xauusd_workbook.py` | Downloads data from FRED, Yahoo Finance and the CFTC and fills most input cells. Adds a **Data Log** sheet. |
 | `build_workbook.py` | Rebuilds the workbook from scratch with sample inputs. **Overwrites** the workbook in this folder. |
 | `export_dashboard_data.py` | Recalculates the workbook with LibreOffice and writes its results to `dashboard_data/` as JSON for the online dashboard. |
+| `build_public_page.py`, `public/` | Builds `public/index.html`, a page with the week's numbers built in, from `dashboard_data/` and `public/template.html`. |
 | `dashboard/index.html` | A copy of the online dashboard's page, kept for reference. The live page is stored with the dashboard itself. |
 
 ## Workbook sheets
@@ -31,6 +32,13 @@ A private dashboard shows the week's plan, the long-term and short-term bias, th
 https://claude.ai/artifact/M8YFf1e5u7QbcsmZWftzCp
 
 It is private to its owner until shared. A scheduled task updates the workbook every Sunday at 19:47 UTC, runs `export_dashboard_data.py`, uploads the results to the dashboard and pushes the workbook here.
+
+### Public page
+
+A simpler copy with the week's numbers built in, readable without signing in to Claude once its public link is turned on (Share on the page):
+https://claude.ai/artifact/UcB17Mv4wfvn183wjPAUxh
+
+The Sunday task rebuilds it with `build_public_page.py` and republishes it. Anyone with the link can read everything on it.
 
 ## Updating with live data
 
