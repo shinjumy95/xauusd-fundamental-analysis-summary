@@ -149,7 +149,8 @@ def main():
     factors = []
     lt_first = find_row(cr, "B", "Fed rate cycle")
     st_first = find_row(cr, "B", "FOMC decision")
-    for first, n, term in ((lt_first, 8, "Long-term"), (st_first, 7, "Short-term")):
+    for first, n, term in ((lt_first, find_row(cr, "B", "US trade balance") - lt_first + 1, "Long-term"),
+                           (st_first, find_row(cr, "B", "Daily risk sentiment") - st_first + 1, "Short-term")):
         for r in range(first, first + n):
             basis, source = log.get(("Conflict Resolver", f"E{r}"), ("", ""))
             factors.append({

@@ -71,6 +71,7 @@ python update_xauusd_workbook.py
   - **Federal Reserve** speeches feed: Fed speech tone, scored as hawkish minus dovish phrases across the past 7 days of Board speeches (+3 or more is hawkish, −3 or less dovish). The counts for each speech are in the Data Log.
   - **Geopolitical Risk index** (Caldara and Iacoviello, matteoiacoviello.com): geopolitics. The 7-day average against its 1-year average: 25% or more above and rising is escalating; 10% or more below and falling is calming. A shock (50% or more above) is scored by where the money went that week.
   - **US Treasury TIC data** via FRED (`FORTREASNET69995`): capital flows. Foreign net selling of US Treasuries supports gold; strong buying supports the dollar.
+- **Gold's own trend** (gold against its 50-day average, with a 10-day slope test) is a long-term factor in the Bias Scorecard (weight 1.5) and the Conflict Resolver (rank 4, tier 2). It was added after `research/backtest_trend_length.py` found it a better signal than the intermarket check, whose weight in the Bias Scorecard was halved to 0.5.
 - How consensus and actuals are handled:
   - Consensus (column E) and release time (column M) come from Forex Factory. The feed covers the current week only, so run the script at the start of each week and again after each release.
   - The Actual (column F) is filled only after the release time has passed and FRED has published the new period. Column L shows the period, or why it is still waiting.

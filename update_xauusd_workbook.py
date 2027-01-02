@@ -252,6 +252,12 @@ def sign(x: float) -> int:
 # --------------------------------------------------------------------------------------
 # Signals
 # --------------------------------------------------------------------------------------
+def gold_own_trend():
+    """Gold's own daily trend: the same 50-day rule as the Correlation Check (backtest: the better signal)."""
+    t, basis = trend(price("GOLD"), CFG["sma_days"], CFG["slope_lookback"])
+    return {"Up": 1, "Down": -1, "Flat": 0}[t], f"Gold {t}: {basis}", src("GOLD")
+
+
 def fed_expectations():
     two, ff = fred("DGS2"), fred("DFF")
     gap = two.iloc[-1] - ff.iloc[-1]
@@ -761,6 +767,7 @@ def update_scorecard(wb, w, surprises):
         ("US inflation", inflation_score),
         ("US 10Y Treasury yield", ten_year_short),
         ("Risk sentiment", risk_sentiment),
+        ("Gold's own trend", gold_own_trend),
     ]
     for label, fn in simple:
         row = find_row(ws, "A", label)
@@ -795,6 +802,7 @@ def update_resolver(wb, w, surprises):
         ("Fed rate cycle", fed_cycle),
         ("Real yield trend", real_yield_long),
         ("US dollar trend (weekly DXY)", weekly_dxy),
+        ("Gold's own trend", gold_own_trend),
         ("Inflation trend", inflation_score),
         ("US 10Y nominal yield trend", ten_year_long),
         ("US growth outlook", growth_outlook),

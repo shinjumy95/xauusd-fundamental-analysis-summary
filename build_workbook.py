@@ -232,16 +232,17 @@ rows = [
     ("US 10Y Treasury yield", "Falling = +1, rising = −1", 1.5),
     ("US economic data surprises", "Weaker than consensus = +1, stronger = −1", 1),
     ("Risk sentiment / safe-haven flow", "Flows into gold = +1, flows into USD = −1", 1),
-    ("Correlated pairs (from Correlation Check)", "Auto: sign of net confirmation score", 1),
+    ("Correlated pairs (from Correlation Check)", "Auto: sign of net confirmation score (weight halved: backtest found little edge)", 0.5),
     ("COT positioning", "Extreme net short (contrarian) = +1, extreme net long = −1", 0.5),
     ("Geopolitical risk", "Escalating = +1 (watch USD bid), calming = −1", 0.5),
+    ("Gold's own trend (50-day)", "Gold above its rising 50-day avg = +1; below its falling avg = −1", 1.5),
 ]
 hdr = ["Factor", "How to score", "Weight", "Score (−1/0/+1)", "Weighted"]
 table(ws, 4, hdr, rows, [38, 52, 10, 16, 12])
 first, last = 5, 4 + len(rows)
 dv = DataValidation(type="list", formula1='"-1,0,1"', allow_blank=True)
 ws.add_data_validation(dv)
-samples = [1, 1, 0, 1, 0, -1, None, 0, 0]
+samples = [1, 1, 0, 1, 0, -1, None, 0, 0, 0]
 for r, s in zip(range(first, last + 1), samples):
     ws.cell(row=r, column=3).fill = INPUT_FILL
     d = ws.cell(row=r, column=4)
@@ -414,11 +415,12 @@ lt = [
     (1, "Fed rate cycle", "Cutting / cuts priced in = +1; hiking / hikes priced in = −1", 3, 1, "Tier 1"),
     (2, "Real yield trend (10Y TIPS, FRED DFII10)", "Falling = +1; rising = −1. Settles inflation-vs-Fed clashes", 3, 1, "Tier 1"),
     (3, "US dollar trend (weekly DXY)", "DXY below falling 50-week avg = +1; above rising avg = −1", 2, -1, "Tier 1"),
-    (4, "Inflation trend vs 2% target", "Rising & Fed not reacting = +1; cooling or Fed hawkish = −1", 1.5, 1, "Tier 2"),
-    (5, "US 10Y nominal yield trend", "Falling = +1; rising = −1", 1.5, 0, "Tier 2"),
-    (6, "US growth outlook", "Weakening = +1; strengthening = −1", 1, 0, "Tier 3"),
-    (7, "Capital flows into US (TIC data)", "Net outflows = +1; strong inflows = −1", 0.5, 0, "Tier 3"),
-    (8, "US trade balance", "Widening deficit = +1; narrowing = −1", 0.5, 0, "Tier 3"),
+    (4, "Gold's own trend (daily, 50-day)", "Gold above its rising 50-day avg = +1; below its falling avg = −1", 1.5, 0, "Tier 2"),
+    (5, "Inflation trend vs 2% target", "Rising & Fed not reacting = +1; cooling or Fed hawkish = −1", 1.5, 1, "Tier 2"),
+    (6, "US 10Y nominal yield trend", "Falling = +1; rising = −1", 1.5, 0, "Tier 2"),
+    (7, "US growth outlook", "Weakening = +1; strengthening = −1", 1, 0, "Tier 3"),
+    (8, "Capital flows into US (TIC data)", "Net outflows = +1; strong inflows = −1", 0.5, 0, "Tier 3"),
+    (9, "US trade balance", "Widening deficit = +1; narrowing = −1", 0.5, 0, "Tier 3"),
 ]
 r0 = 6
 for i, (rk, f, how, w, s, tier) in enumerate(lt):
@@ -672,21 +674,22 @@ add_horizon(bs, 4, 5, [
     (LT, "Weeks (50-day trend rule)"),
     (LT, "Weeks–months"),
     (ST, "Days; longer if it escalates"),
+    (LT, "Weeks (50-day trend rule)"),
 ], 6)
 for k, (lab, hz) in enumerate([("Long-term score %", LT), ("Short-term score %", ST)]):
     rr = 15 + k
     bs.cell(row=rr, column=6, value=lab).font = BOLD
-    c = bs.cell(row=rr, column=7, value=f'=IF(SUMIF(F5:F13,"{hz}",C5:C13)=0,0,SUMIF(F5:F13,"{hz}",E5:E13)/SUMIF(F5:F13,"{hz}",C5:C13))')
+    c = bs.cell(row=rr, column=7, value=f'=IF(SUMIF(F5:F14,"{hz}",C5:C14)=0,0,SUMIF(F5:F14,"{hz}",E5:E14)/SUMIF(F5:F14,"{hz}",C5:C14))')
     c.number_format = "0%"
     c.font = BOLD
     c.alignment = Alignment(horizontal="left")
 bs.cell(row=17, column=6, value="Long vs short clash?").font = BOLD
 bs.cell(row=17, column=7, value='=IF(AND(ABS(G15)>=0.3,ABS(G16)>=0.3,G15*G16<0),"YES – use Conflict Resolver",IF(G15*G16<0,"Mild disagreement","No"))').font = BOLD
 
-# Conflict Resolver (A-G → H), long-term rows 6-13, short-term rows s0..s_last
+# Conflict Resolver (A-G → H), long-term rows 6-14, short-term rows s0..s_last
 cr = wb["Conflict Resolver"]
 add_horizon(cr, 5, r0, [(LT, d) for d in [
-    "Months–years", "Weeks–months", "Weeks–months", "Months–years",
+    "Months–years", "Weeks–months", "Weeks–months", "Weeks–months", "Months–years",
     "Weeks–months", "Months–years", "Months–years", "Months–years"]], 8,
     headers=("Horizon", "How long the effect lasts"), widths=(12, 30))
 add_horizon(cr, s_hdr + 1, s0, [

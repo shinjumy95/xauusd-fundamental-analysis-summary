@@ -51,6 +51,7 @@ LONG_TERM = [
     ("Fed rate cycle", "Rate changes over the last 6 months"),
     ("Real yields and 10-year yield", "Change over the last 3 months"),
     ("Dollar trend", "Weekly chart, 50-week average (about 1 year)"),
+    ("Gold's own trend", "Daily chart, 50-day average and its 10-day slope"),
     ("Inflation trend", "Year-on-year rate compared with 3 months earlier"),
     ("Growth outlook and trade balance", "Last 3 months against the 3 months before"),
     ("Capital flows", "Last 3 months against the last 12 months"),
