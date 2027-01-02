@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XAUUSD weekly bias</title>
-<meta name="claude:search" content="A weekly one-page summary of the fundamental bias for gold against the US dollar (XAUUSD). It shows the week's trading plan and position size, long-term and short-term bias, an intermarket check, the factor scores behind the bias, US economic releases and a two-year chart of gold against the dollar index, and every sheet of the Excel workbook behind it as tabs. Also called a gold market outlook or fundamentals scorecard.">
+<meta name="claude:search" content="A weekly one-page summary of the fundamental bias for gold against the US dollar (XAUUSD). It shows the week's trading plan and position size, long-term and short-term bias, an intermarket check, the factor scores behind the bias, US economic releases and a two-year chart of gold against the dollar index, a daily short-term trend tracker, and every sheet of the Excel workbook behind it as tabs. Also called a gold market outlook or fundamentals scorecard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -50,6 +50,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sheet td{padding:4px 6px;vertical-align:top;white-space:pre-wrap;border:1px solid transparent;line-height:1.4}
 .sheet td.bd{border-color:#ebb9cb}
 .sheet td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trk-now{font-size:19px;margin:0 0 14px}.trk-now b{font-weight:600}
 .wbnote{font-size:14px;color:var(--mute);margin:10px 0 0}
 footer{font-size:14px;color:var(--mute)}
 footer ul{padding-left:1.1em;margin:8px 0 0;max-width:80ch}
@@ -67,6 +68,10 @@ footer ul{padding-left:1.1em;margin:8px 0 0;max-width:80ch}
   <h2>Gold tends to move against the dollar</h2>
   <p class="sub">Weekly closes over two years, both rebased to 100 at the start so their moves compare.</p>
   <div class="chart" id="chart"><svg id="svg" role="img" aria-label="Line chart of weekly gold and dollar index closes over two years, rebased to 100"></svg><div class="tip" id="tip" hidden></div></div>
+  <h2 style="margin-top:40px">Daily short-term tracker</h2>
+  <p class="sub">Gold's trend each trading day: price against its 10- and 20-day averages and their 5-day slope. Up when both are up, Down when both are down, otherwise Mixed. Shown beside the system's short-term bias; it is for watching and doesn't change the bias.</p>
+  <p class="trk-now" id="trk-now"></p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th class="n">Gold</th><th class="n">1 day</th><th class="n">5 days</th><th>10-day</th><th>20-day</th><th>Short-term trend</th><th>System short-term bias</th></tr></thead><tbody id="trk"></tbody></table></div>
  </div>
 </section>
 
@@ -212,6 +217,14 @@ function draw() {
   hit.onpointerleave = () => { tip.hidden = true; rule.setAttribute('opacity', 0); dots.forEach((d) => d.setAttribute('opacity', 0)); };
 }
 const chartObserver = new ResizeObserver(draw); chartObserver.observe(svg);
+
+const trk = (D.tracker || []).slice(-15).reverse();
+if (trk.length) {
+  const t0 = trk[0];
+  $('trk-now').innerHTML = 'Short-term trend on ' + esc(utcDate(t0.date)) + ': <b class="' + tone(t0.st_trend === 'Up' ? 'bull' : t0.st_trend === 'Down' ? 'bear' : '') + '">' + esc(t0.st_trend) + '</b> (10-day ' + esc(t0.trend_10d) + ', 20-day ' + esc(t0.trend_20d) + ').';
+  const tr = (w) => tone(w === 'Up' ? 'bull' : w === 'Down' ? 'bear' : '');
+  $('trk').innerHTML = trk.map((r) => `<tr><td class="nw">${esc(utcDate(r.date))}</td><td class="n">${esc('$' + num(r.gold_close, 1))}</td><td class="n">${esc(signed(r.chg_1d_pct, 2, '%'))}</td><td class="n">${esc(signed(r.chg_5d_pct, 2, '%'))}</td><td class="${tr(r.trend_10d)}">${esc(r.trend_10d || '—')}</td><td class="${tr(r.trend_20d)}">${esc(r.trend_20d || '—')}</td><td class="${tr(r.st_trend)}"><b>${esc(r.st_trend || '—')}</b></td><td class="${tone(r.st_bias)}">${esc(r.st_bias || 'not recorded')}</td></tr>`).join('');
+}
 
 const wbEl = $('wb'), tabsEl = $('wbtabs');
 let sheets = [];

@@ -94,6 +94,19 @@
     <div class="xb-chart" data-draw="chart" data-source="prices" role="img" aria-label="Line chart of weekly gold and dollar index closes over two years, rebased to 100"></div>
   </section>
 
+  <section class="xb-section xb-card" id="tracker" data-embeddable>
+    <h2>Daily short-term tracker</h2>
+    <p>Gold's trend each trading day: price against its 10- and 20-day averages and their 5-day slope. Up when both are up, Down when both are down, otherwise Mixed. It sits beside the system's short-term bias for watching; it doesn't change the bias.</p>
+    <p class="xb-sub">Short-term trend on <span data-draw="trk-date" data-source="tracker_latest" data-field="date" data-row="0">—</span>: <b class="dash-skeleton" data-draw="trk-now" data-source="tracker_latest" data-field="st_trend" data-row="0">—</b> (10-day <span data-draw="trk-10" data-source="tracker_latest" data-field="trend_10d" data-row="0">—</span>, 20-day <span data-draw="trk-20" data-source="tracker_latest" data-field="trend_20d" data-row="0">—</span>) · system short-term bias <span data-draw="trk-bias" data-source="tracker_latest" data-field="st_bias" data-row="0">—</span></p>
+    <div class="xb-chart" data-draw="trk-chart" data-source="tracker" role="img" aria-label="Line chart of gold's daily close with its 10-day and 20-day averages over the last 60 trading days"></div>
+    <div class="xb-tablewrap">
+      <table class="xb-table" data-source="tracker" data-row-key="date">
+        <thead><tr><th data-field="date">Date</th><th class="xb-n" data-field="gold_close">Gold</th><th class="xb-n" data-field="chg_1d_pct">1 day</th><th class="xb-n" data-field="chg_5d_pct">5 days</th><th data-field="trend_10d">10-day</th><th data-field="trend_20d">20-day</th><th data-field="st_trend">Short-term trend</th><th data-field="st_bias">System short-term bias</th><th data-field="dominant_event">Decided by</th></tr></thead>
+        <tbody data-draw="trk-table"></tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="xb-section" id="factors">
     <h2>What drives the bias</h2>
     <p>Each factor scores +1 (supports gold up), 0 or −1. Long-term factors set the direction; the highest-ranked short-term event sets the timing.</p>
@@ -209,7 +222,7 @@
   }
 
   // Table helper: fills a tbody with one row per data row
-  function fillTable(name, id, what, cells) {
+  function fillTable(name, id, what, cells, newestFirst = false) {
     dash.draw(name, (tbody) => {
       const d = dash.data(id);
       if (d.status === 'error') {
@@ -218,7 +231,7 @@
         tr.append(td); tbody.replaceChildren(tr); return;
       }
       if (d.status !== 'ok') { tbody.replaceChildren(); return; }
-      tbody.replaceChildren(...d.data.map((r) => {
+      tbody.replaceChildren(...(newestFirst ? [...d.data].reverse() : d.data).map((r) => {
         const tr = document.createElement('tr');
         for (const [text, cls, tone] of cells) {
           const td = document.createElement('td');
@@ -264,6 +277,98 @@
     [(r) => r.covers || '—', 'xb-c'],
     [(r) => r.gold_bias || (r.consensus === null || r.consensus === undefined ? 'No forecast yet' : '—'), 'xb-c', (r) => r.gold_bias],
   ]);
+
+
+  // ---- Daily short-term tracker ----
+  dash.calc('tracker_latest', {
+    inputs: ['tracker'],
+    fn: (tracker) => tracker.slice(-1),
+    title: 'Latest tracker day',
+    description: 'The most recent row of the daily tracker.',
+  });
+  const trkTone = (w) => (w === 'Up' ? 'Bullish' : w === 'Down' ? 'Bearish' : '');
+  for (const [name, field, fmt, toneOf] of [
+    ['trk-date', 'date', (v) => d3.utcFormat('%-d %b %Y')(new Date(v + 'T00:00:00Z')), null],
+    ['trk-now', 'st_trend', (v) => v, trkTone],
+    ['trk-10', 'trend_10d', (v) => v, trkTone],
+    ['trk-20', 'trend_20d', (v) => v, trkTone],
+    ['trk-bias', 'st_bias', (v) => v || 'not recorded', (v) => v],
+  ]) {
+    dash.draw(name, (el) => {
+      const d = dash.data('tracker_latest');
+      if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+      const r = d.status === 'ok' && d.data && d.data.length ? d.data[0] : null;
+      if (!r) { el.textContent = d.status === 'error' ? 'not loaded' : '—'; return; }
+      el.textContent = r[field] == null ? '—' : fmt(r[field]);
+      if (toneOf) xb.toneClass(el, toneOf(r[field]));
+    });
+  }
+  fillTable('trk-table', 'tracker', 'the daily tracker', [
+    [(r) => d3.utcFormat('%-d %b %Y')(new Date(r.date + 'T00:00:00Z')), 'xb-c'],
+    [(r) => '$' + xb.num(r.gold_close, 1), 'xb-n'],
+    [(r) => xb.signed(r.chg_1d_pct, 2, '%'), 'xb-n'],
+    [(r) => xb.signed(r.chg_5d_pct, 2, '%'), 'xb-n'],
+    [(r) => r.trend_10d || '—', 'xb-c', (r) => trkTone(r.trend_10d)],
+    [(r) => r.trend_20d || '—', 'xb-c', (r) => trkTone(r.trend_20d)],
+    [(r) => r.st_trend || '—', 'xb-c', (r) => trkTone(r.st_trend)],
+    [(r) => r.st_bias || 'not recorded', 'xb-c', (r) => r.st_bias],
+    [(r) => r.dominant_event || '—', 'xb-why'],
+  ], true);
+  dash.draw('trk-chart', (el) => {
+    const d = dash.data('tracker');
+    if (d.status === 'error') { xb.fail(el, 'the tracker'); return; }
+    if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
+    const rows = d.data.map((r) => ({date: new Date(r.date + 'T00:00:00Z'), close: +r.gold_close, ma10: r.ma10 == null ? null : +r.ma10, ma20: r.ma20 == null ? null : +r.ma20}))
+      .filter((r) => r.close > 0);
+    const series = [
+      {key: 'close', name: 'Gold', color: dash.colors[0], width: 2.2},
+      {key: 'ma10', name: '10-day avg', color: dash.colors[1], width: 1.5},
+      {key: 'ma20', name: '20-day avg', color: dash.colors[2], width: 1.5},
+    ];
+    el.replaceChildren();
+    const W = Math.max(280, el.clientWidth), H = 260;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', "Gold's daily close with its 10-day and 20-day averages");
+    const probe = svg.append('text').attr('class', 'xb-endlabel').text('20-day avg $0,000');
+    const labelW = probe.node().getComputedTextLength() || 120; probe.remove();
+    const m = {top: 12, right: labelW + 16, bottom: 26, left: 52};
+    const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.date)).range([m.left, W - m.right]);
+    const vals = rows.flatMap((r) => series.map((s) => r[s.key]).filter((v) => v != null));
+    const y = d3.scaleLinear().domain(d3.extent(vals)).nice().range([H - m.bottom, m.top]);
+    svg.append('g').attr('transform', `translate(0,${H - m.bottom})`)
+      .call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.left - m.right) / 90))).tickFormat(d3.utcFormat('%-d %b')).tickSizeOuter(0));
+    svg.append('g').attr('transform', `translate(${m.left},0)`)
+      .call(d3.axisLeft(y).ticks(5).tickFormat((v) => '$' + d3.format(',')(v)).tickSize(-(W - m.left - m.right)))
+      .call((g) => g.select('.domain').remove());
+    const last = rows[rows.length - 1];
+    const ends = [];
+    for (const s of series) {
+      svg.append('path').datum(rows.filter((r) => r[s.key] != null)).attr('fill', 'none').style('stroke', s.color)
+        .attr('stroke-width', s.width).attr('d', d3.line().x((r) => x(r.date)).y((r) => y(r[s.key])));
+      if (last[s.key] != null) ends.push({s, y: y(last[s.key]), v: last[s.key]});
+    }
+    ends.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+    for (const e of ends) {
+      svg.append('circle').attr('cx', x(last.date)).attr('cy', y(e.v)).attr('r', 3).style('fill', e.s.color);
+      svg.append('text').attr('class', 'xb-endlabel').attr('x', x(last.date) + 8).attr('y', e.y).attr('dy', '0.35em')
+        .text(`${e.s.name} $${xb.num(e.v, 0)}`);
+    }
+    const tip = document.createElement('div'); tip.className = 'xb-tip'; tip.hidden = true; el.append(tip);
+    const rule = svg.append('line').attr('y1', m.top).attr('y2', H - m.bottom).style('stroke', 'var(--cds-chart-reference)').style('opacity', 0);
+    const bis = d3.bisector((r) => r.date).center;
+    svg.append('rect').attr('x', m.left).attr('y', m.top).attr('width', W - m.left - m.right).attr('height', H - m.top - m.bottom)
+      .attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev); const r = rows[bis(rows, x.invert(px))]; const cx = x(r.date);
+        rule.attr('x1', cx).attr('x2', cx).style('opacity', 1);
+        const lines = [[d3.utcFormat('%-d %b %Y')(r.date), '']].concat(series.filter((s) => r[s.key] != null).map((s) => [s.name + ': ', '$' + xb.num(r[s.key], 1)]));
+        tip.replaceChildren(...lines.map(([k, v], i) => { const div = document.createElement('div'); if (i === 0) div.textContent = k; else { const sp = document.createElement('span'); sp.textContent = k; div.append(sp, v); } return div; }));
+        tip.hidden = false; const tw = tip.offsetWidth;
+        tip.style.left = (cx + 12 + tw > W ? cx - 12 - tw : cx + 12) + 'px'; tip.style.top = m.top + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; rule.style('opacity', 0); });
+  });
 
   // Chart: gold and dollar index, rebased to 100
   dash.draw('chart', (el) => {

@@ -10,6 +10,7 @@ An Excel playbook that turns the XAUUSD (gold) fundamentals from a forex fundame
 | `update_xauusd_workbook.py` | Downloads data from FRED, Yahoo Finance and the CFTC and fills most input cells. Adds a **Data Log** sheet. |
 | `build_workbook.py` | Rebuilds the workbook from scratch with sample inputs. **Overwrites** the workbook in this folder. |
 | `horizon_guide.py` | Adds the **Horizon Guide** sheet (how long short-term and long-term mean, and each factor's window). `build_workbook.py` uses it; run it alone to add the sheet to an existing workbook. |
+| `daily_tracker.py` | Daily short-term trend tracker: gold's close, 1- and 5-day change, 10- and 20-day trend and a combined call, beside the system's short-term bias. Keeps the history in `history/daily_tracker.csv`, writes the workbook's **Daily Tracker** sheet and `dashboard_data/tracker.json`. For watching; it does not change the bias. Run after `export_dashboard_data.py`. |
 | `export_dashboard_data.py` | Recalculates the workbook with LibreOffice and writes its results to `dashboard_data/` as JSON for the online dashboard. |
 | `build_public_page.py`, `public/` | Builds `public/index.html`, a page with the week's numbers built in, from `dashboard_data/` and `public/template.html`, and `public/workbook.json`, every workbook sheet (calculated values and colours) shown as tabs on the page. Needs LibreOffice. |
 | `dashboard/index.html` | A copy of the online dashboard's page, kept for reference. The live page is stored with the dashboard itself. |

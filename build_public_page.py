@@ -36,6 +36,7 @@ KEEP = {
     "correlations": ["market", "relationship", "trend", "implied"],
     "releases": ["release", "release_time", "consensus", "actual", "covers"],
     "prices": ["week", "gold", "dxy"],
+    "tracker": ["date", "gold_close", "chg_1d_pct", "chg_5d_pct", "trend_10d", "trend_20d", "st_trend", "st_bias"],
 }
 
 
