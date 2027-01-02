@@ -25,7 +25,9 @@ An Excel playbook that turns the XAUUSD (gold) fundamentals from a forex fundame
 6. **News Playbook**: US releases, consensus compared with actual, and the expected gold reaction.
 7. **Bias Scorecard**: a weighted bias, with separate long-term and short-term scores.
 8. **Conflict Resolver**: settles clashing signals by rank and price, and gives an action and position size.
-9. **Trade Checklist**: yes/no checks before each trade.
+9. **Daily Tracker**: gold's short-term trend each trading day (10- and 20-day), beside the system's short-term bias. Newest first, last 60 days.
+10. **Trade Checklist**: yes/no checks before each trade.
+11. **Data Log**: every value the updater wrote, with the numbers behind it and the source.
 
 A **Horizon Guide** sheet defines the two horizons: short-term is minutes to a few days (each event scored only for a set number of days), long-term is weeks to months, sometimes years. It lists each short-term factor's score window and each long-term factor's look-back period, and which chart timeframes to read them on. Each sheet also has Horizon and "How long the effect lasts" columns. Blue means short-term, orange long-term, and purple both.
 
